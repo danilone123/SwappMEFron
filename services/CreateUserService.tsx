@@ -32,6 +32,7 @@ export const createUser = async (email: string, password: string, fullname: stri
     type: string;
     title: string;
     urgency: number;
+    cityId?: number;
   
     products: {
       title: string;

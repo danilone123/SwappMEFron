@@ -70,6 +70,7 @@ import ExpoCropper from '../components/ExpoCropper';
     const [gallerySelected, setGallerySelected] = useState(true);
     const [data, setData] = useState<MediaLibrary.Asset[]>([]);
     const [isProcessing, setIsProcessing] = useState(false);
+    const [isGalleryLoading, setIsGalleryLoading] = useState(true);
   
     const [imageSelected, setImageSelected] = useState<
       MediaLibrary.Asset | CapturedImage | null
@@ -79,41 +80,49 @@ import ExpoCropper from '../components/ExpoCropper';
       useState<CropperParams>({});
   
     const requestPermissions = useCallback(async () => {
-      const { status } =
-        await MediaLibrary.requestPermissionsAsync();
-  
-      if (status !== 'granted') {
-        console.warn('Access to photos denied');
-        return;
-      }
-  
-      const media = await MediaLibrary.getAssetsAsync({
-        first: 200,
-        mediaType: MediaLibrary.MediaType.photo,
-        sortBy: [MediaLibrary.SortBy.default],
-      });
+      setIsGalleryLoading(true);
 
-      // iOS may return a Photos-library URI that the cropper cannot read, so
-      // resolve a local URI there. Avoid this on Android because resolving
-      // full asset info reads EXIF location metadata and requires
-      // ACCESS_MEDIA_LOCATION.
-      const assets = Platform.OS === 'ios'
-        ? await Promise.all(
-            media.assets.map(async (asset) => {
-              const info = await MediaLibrary.getAssetInfoAsync(asset);
+      try {
+        const { status } =
+          await MediaLibrary.requestPermissionsAsync();
 
-              return {
-                ...asset,
-                uri: info.localUri ?? asset.uri,
-              };
-            })
-          )
-        : media.assets;
+        if (status !== 'granted') {
+          console.warn('Access to photos denied');
+          return;
+        }
 
-      setData(assets);
+        const media = await MediaLibrary.getAssetsAsync({
+          first: 200,
+          mediaType: MediaLibrary.MediaType.photo,
+          sortBy: [MediaLibrary.SortBy.default],
+        });
 
-      if (assets.length > 0) {
-        setImageSelected(assets[0]);
+        // iOS may return a Photos-library URI that the cropper cannot read, so
+        // resolve a local URI there. Avoid this on Android because resolving
+        // full asset info reads EXIF location metadata and requires
+        // ACCESS_MEDIA_LOCATION.
+        const assets = Platform.OS === 'ios'
+          ? await Promise.all(
+              media.assets.map(async (asset) => {
+                const info = await MediaLibrary.getAssetInfoAsync(asset);
+
+                return {
+                  ...asset,
+                  uri: info.localUri ?? asset.uri,
+                };
+              })
+            )
+          : media.assets;
+
+        setData(assets);
+
+        if (assets.length > 0) {
+          setImageSelected(assets[0]);
+        }
+      } catch (error) {
+        console.warn('Unable to load photos:', error);
+      } finally {
+        setIsGalleryLoading(false);
       }
     }, []);
   
@@ -125,7 +134,7 @@ import ExpoCropper from '../components/ExpoCropper';
       navigation.setOptions({
         headerRight: () => (
           <View style={styles.headerButtonContainer}>
-            {isProcessing ? (
+            {isProcessing || isGalleryLoading ? (
               <LoadingIndicator />
             ) : (
               <TouchableOpacity
@@ -144,7 +153,7 @@ import ExpoCropper from '../components/ExpoCropper';
           </View>
         ),
       });
-    }, [navigation, imageSelected, isProcessing]);
+    }, [navigation, imageSelected, isGalleryLoading, isProcessing]);
   
     const handleCropperParams = useCallback(
       (params: CropperParams) => {
@@ -155,7 +164,11 @@ import ExpoCropper from '../components/ExpoCropper';
   
     return (
       <View style={styles.container}>
-        {gallerySelected ? (
+        {gallerySelected && isGalleryLoading ? (
+          <View style={styles.galleryLoadingContainer}>
+            <LoadingIndicator />
+          </View>
+        ) : gallerySelected ? (
           <View style={styles.galleryTabContainer}>
             <View style={styles.imageSelectedContainer}>
               {!imageSelected ? (
@@ -248,12 +261,17 @@ import ExpoCropper from '../components/ExpoCropper';
       flex: 10,
       width: '100%',
     },
+
+    galleryLoadingContainer: {
+      flex: 10,
+      width: '100%',
+    },
   
     imageSelectedContainer: {
       width: '100%',
       height: CROP_AREA_HEIGHT,
       justifyContent: 'center',
-      backgroundColor: 'blue'
+      backgroundColor: 'white',
     },
   
     galleryContainer: {

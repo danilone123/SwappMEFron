@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 
 import { Feather } from '@expo/vector-icons';
+import { useQueryClient } from '@tanstack/react-query';
 
 import {
   textStyles,
@@ -47,11 +48,13 @@ const ProfileScreen: React.FC<Props> = ({
   navigation,
   setIsLoggedIn
 }) => {
+  const queryClient = useQueryClient();
 
   const logout = useCallback(async () => {
     try {
       console.log("logout button has been selected class ProfileScreen");
 
+      queryClient.clear();
       await clearTokens();
       await clearUserInformation()
       setIsLoggedIn(false);
@@ -66,7 +69,7 @@ const ProfileScreen: React.FC<Props> = ({
     } catch (e) {
       console.log('logout error:', e);
     }
-  }, []);
+  }, [queryClient, setIsLoggedIn]);
 
   return (
     <ScrollView style={{ backgroundColor: 'white' }}>

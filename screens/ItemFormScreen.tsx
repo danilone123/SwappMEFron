@@ -16,6 +16,7 @@ import React, {
     TouchableOpacity,
     View,
     ActivityIndicator,
+    Alert,
     BackHandler,
   } from 'react-native';
   
@@ -50,6 +51,10 @@ import React, {
     useCategories,
     Category,
   } from '../hooks/categoriesHook';
+  import {
+    City,
+    useCities,
+  } from '../hooks/citiesHook';
   
   import LoadingIndicator from '../components/LoadingIndicator';
   import ConditionsModal from '../components/ConditionsModal';
@@ -58,6 +63,7 @@ import React, {
   //import AuthLoading from '../screens/AuthLoading';
   import { NativeStackScreenProps } from '@react-navigation/native-stack';
   import { createNewItem, useUploadImage } from '../hooks/createItemHook';
+  import { useActionSheet } from '@expo/react-native-action-sheet';
 
 
     type RootStackParamList = {
@@ -72,9 +78,30 @@ import React, {
         valid: boolean;
         description: string;
     };
+
+    const IMAGE_UPLOAD_TIMEOUT_MS = 30_000;
+
+    const withTimeout = <T,>(promise: Promise<T>, timeoutMs: number) =>
+      new Promise<T>((resolve, reject) => {
+        const timeout = setTimeout(() => {
+          reject(new Error('Image upload timed out'));
+        }, timeoutMs);
+
+        promise.then(
+          value => {
+            clearTimeout(timeout);
+            resolve(value);
+          },
+          error => {
+            clearTimeout(timeout);
+            reject(error);
+          }
+        );
+      });
     
     const ItemForm = ({route}: Props) => {
         const navigation = useNavigation<any>();
+        const { showActionSheetWithOptions } = useActionSheet();
         const {imageUri} = route.params;
         const itemMutation = createNewItem();
         const userImageUpload = useUploadImage();
@@ -89,6 +116,11 @@ import React, {
       data: categories = [],
       isLoading: categoriesLoading,
     } = useCategories();
+
+    const {
+      data: cities = [],
+      isLoading: citiesLoading,
+    } = useCities();
   
     // LOCAL STATE
   
@@ -123,6 +155,9 @@ import React, {
   
     const [acrossCountry, setAcrossCountry] =
       useState(true);
+
+    const [selectedCity, setSelectedCity] =
+      useState<City | null>(null);
   
     const [displaySearchSection] =
       useState(true);
@@ -132,6 +167,14 @@ import React, {
   
     const [isCreatingItem, setIsCreatingItem] =
       useState(false);
+
+    useEffect(() => {
+      if (selectedCity || cities.length === 0) {
+        return;
+      }
+
+      setSelectedCity(cities[0] ?? null);
+    }, [cities, selectedCity]);
   
     // HEADER
   
@@ -284,8 +327,8 @@ import React, {
             : itemTypes.DONATION,
       
           title: offer,
-      
           urgency,
+          cityId: selectedCity?.id,
       
           products: [
             {
@@ -310,27 +353,47 @@ import React, {
 
         console.log('item created item_id:', response.item_id);
 
-        const compressed = await compressImage(imageUri);
-        console.log('compressed image :::::::!', compressed)
-        const imageResponse = await userImageUpload.mutateAsync({
-          itemId: response.item_id,
-          image: {
-            uri: compressed.uri,
-            type: 'image/jpeg',
-            name: 'image',
+        try {
+          const imageResponse = await withTimeout(
+            (async () => {
+              const compressed = await compressImage(imageUri);
+              return userImageUpload.mutateAsync({
+                itemId: response.item_id,
+                image: {
+                  uri: compressed.uri,
+                  type: 'image/jpeg',
+                  name: 'image',
+                },
+              });
+            })(),
+            IMAGE_UPLOAD_TIMEOUT_MS
+          );
+
+          if (imageResponse?.status !== 200) {
+            throw new Error('Image upload did not return HTTP 200');
           }
-        });
 
-        if (imageResponse !== undefined && imageResponse.status === 200) {
-          console.log('successfully image uploaded!')
-        } else {
-          console.log('la imagen no pudo ser creada en el servidor')
+          console.log('successfully image uploaded!');
+        } catch (imageError) {
+          console.log('error when uploading item image:', imageError);
+          setIsCreatingItem(false);
+          Alert.alert(
+            'No se pudo subir la imagen',
+            'El artículo fue creado, pero la imagen no se pudo cargar. Serás enviado al inicio.',
+            [
+              {
+                text: 'OK',
+                onPress: () => navigation.reset({
+                  index: 0,
+                  routes: [{ name: 'Home' }],
+                }),
+              },
+            ]
+          );
+          return;
         }
-        console.log('image response value:::::::', imageResponse);
 
-      } catch (error) {
-        console.log("error when creating item::::::", error);
-      } finally {
+        setIsCreatingItem(false);
         navigation.reset({
           index: 0,
           routes: [
@@ -339,6 +402,9 @@ import React, {
             },
           ],
         });
+
+      } catch (error) {
+        console.log("error when creating item::::::", error);
         setIsCreatingItem(false);
       }
     };
@@ -377,6 +443,32 @@ import React, {
         console.log("category name is::::", item.name)
         setSearchCategory(item);
       }
+    };
+
+    const selectCity = () => {
+      if (cities.length === 0) {
+        return;
+      }
+
+      const cancelButtonIndex = cities.length;
+
+      showActionSheetWithOptions(
+        {
+          options: [...cities.map(city => city.name), 'Cancelar'],
+          cancelButtonIndex,
+          title: 'Selecciona una ciudad',
+        },
+        buttonIndex => {
+          if (
+            buttonIndex === undefined ||
+            buttonIndex === cancelButtonIndex
+          ) {
+            return;
+          }
+
+          setSelectedCity(cities[buttonIndex]);
+        }
+      );
     };
   
     // ERRORS
@@ -639,6 +731,25 @@ import React, {
                 }
               />
             </View>
+
+            <View style={styles.line}>
+              <Text style={styles.urgencyLabel}>
+                Ciudad:
+              </Text>
+
+              <TouchableOpacity
+                style={styles.cityPicker}
+                onPress={selectCity}
+                disabled={citiesLoading || cities.length === 0}
+              >
+                <Text style={styles.cityPickerText}>
+                  {citiesLoading
+                    ? 'Cargando ciudades...'
+                    : selectedCity?.name ?? 'No hay ciudades'}
+                </Text>
+                <Text style={styles.cityPickerChevron}>⌄</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         
         </ScrollView>
@@ -687,6 +798,28 @@ import React, {
   
     ratingContainer: {
       flex: 3,
+    },
+
+    cityPicker: {
+      ...globalStyles.containerHorizontal,
+      flex: 3,
+      minHeight: 44,
+      paddingHorizontal: 12,
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      backgroundColor: colors.WHITE,
+      borderColor: '#B8B8B8',
+      borderRadius: 8,
+      borderWidth: 1,
+    },
+
+    cityPickerText: {
+      color: '#262626',
+    },
+
+    cityPickerChevron: {
+      color: '#262626',
+      fontSize: 20,
     },
   
     pictureImage: {

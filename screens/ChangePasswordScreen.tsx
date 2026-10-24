@@ -14,6 +14,7 @@ import {
 import axios from 'axios';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Feather } from '@expo/vector-icons';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { buttonStyles, colors, globalStyles, textStyles } from '../styles';
 import { changeUserPassword } from '../hooks/createUserHook';
@@ -32,6 +33,7 @@ type Props = NativeStackScreenProps<ProfileParamList, 'ChangePassForm'> & LoginS
 const PASSWORD_REGEX = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
 
 const ChangePasswordScreen: React.FC<Props> = ({ setIsLoggedIn }) => {
+  const queryClient = useQueryClient();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -43,10 +45,11 @@ const ChangePasswordScreen: React.FC<Props> = ({ setIsLoggedIn }) => {
   const isSubmitting = changePasswordMutation.isPending;
 
   const logoutAfterPasswordChange = useCallback(async () => {
+    queryClient.clear();
     await clearTokens();
     await clearUserInformation();
     setIsLoggedIn(false);
-  }, [setIsLoggedIn]);
+  }, [queryClient, setIsLoggedIn]);
 
   const clearFieldError = (field: string) => {
     setValidations(current => {

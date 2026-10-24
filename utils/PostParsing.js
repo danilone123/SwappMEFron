@@ -15,7 +15,8 @@ export function _parseItem(data = {}) {
     showSwapp,
     user,
     isNew,
-    status
+    status,
+    city,
   } = data;
 
   console.log("images value::::", images)
@@ -25,11 +26,7 @@ export function _parseItem(data = {}) {
     : DEFAULT_IMAGE;
 
     console.log("parsedImages DEFAULT_IMAGE:::::", DEFAULT_IMAGE)
-  // const parsedImages = isNew
-  //   ? images
-  //   : imageKeys.length > 0
-  //     ? { uri: images[imageKeys[0]] }
-  //     : DEFAULT_IMAGE;
+ 
 
   return {
     id,
@@ -44,7 +41,7 @@ export function _parseItem(data = {}) {
     numberComments,
     showSwapp,
     user,
-    placeToChange: "Manchester",//_parsePlaceToChange(data)
+    placeToChange: city ?? "Bolivia",//_parsePlaceToChange(data)
     status
   };
 }

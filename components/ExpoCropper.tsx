@@ -83,8 +83,6 @@ const styles = StyleSheet.create({
 
   overlay: {
     position: 'absolute',
-    borderWidth: 3,
-    borderColor: 'red',
     backgroundColor: 'rgba(0,0,0,0.2)',
   },
 });
