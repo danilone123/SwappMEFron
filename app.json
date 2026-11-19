@@ -16,7 +16,7 @@
       "bundleIdentifier": "com.lizzo5421.swappME"
     },
     "android": {
-      "package": "com.webin.swapp",
+      "package": "com.jam.swapp",
       "usesCleartextTraffic": true,
       "softwareKeyboardLayoutMode": "resize",
       "googleServicesFile": "./google-services.json",
@@ -34,7 +34,13 @@
     "plugins": [
       "expo-secure-store",
       "expo-notifications",
-      "expo-font"
+      "expo-font",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713"
+        }
+      ]
     ],
     "extra": {
       "eas": {

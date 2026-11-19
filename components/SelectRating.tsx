@@ -38,7 +38,9 @@ const SelectRating: FC<Props> = ({
       {sources.map((source, index) => (
         <TouchableOpacity
           key={index}
-          onPress={() => onChange(index + 1)}
+          onPress={() =>
+            onChange(value === index + 1 ? 0 : index + 1)
+          }
         >
           <Image
             resizeMode="contain"

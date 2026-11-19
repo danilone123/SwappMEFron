@@ -3,6 +3,7 @@ import api  from '../servicesSecure/api';
 export interface CreateUserResponse {
     user: {
       id: number;
+      email: string;
       userName: string;
       nickName: string;
       phone: string;
@@ -70,6 +71,7 @@ export const createUser = async (email: string, password: string, fullname: stri
     refreshToken: string,
     user: {
       id: string,
+      email?: string,
       userName?: string,
       nickName?: string,
       phone?: string

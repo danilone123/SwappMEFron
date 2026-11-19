@@ -7,6 +7,7 @@ const USER_TOKEN_KEY = 'user_token';
  interface UserResponse {
   user: {
     id: number;
+    email: string;
     userName: string;
     nickName: string;
     phone: string;

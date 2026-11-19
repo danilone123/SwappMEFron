@@ -30,6 +30,7 @@ export type ValidationType = {
 export interface UserResponse {
     user: {
       id: number;
+      email: string;
       userName: string;
       nickName: string;
       phone: string;
@@ -185,11 +186,30 @@ const ProfileInfoScreen: React.FC<Props> = ({
           </View>
         ) : (
           <ScrollView style={ {} } >
+            <View style={styles.line}>
+              <View style={[
+                styles.infoInputContainer,
+                styles.readOnlyInputContainer,
+              ]}>
+                <TextInput
+                  style={[styles.infoInput, styles.readOnlyInput]}
+                  placeholder="Correo electrónico"
+                  autoCapitalize="none"
+                  editable={false}
+                  value={user?.email ?? ''}
+                  placeholderTextColor="#4B5563"
+                />
+              </View>
+            </View>
+
             
             <View style={styles.line}>
-                  <View style={styles.infoInputContainer}>
+                  <View style={[
+                    styles.infoInputContainer,
+                    styles.readOnlyInputContainer,
+                  ]}>
                       <TextInput
-                        style={styles.infoInput}
+                        style={[styles.infoInput, styles.readOnlyInput]}
                         placeholder="Nick name"
                         autoCapitalize='none'
                         editable={false}
@@ -356,6 +376,13 @@ const ProfileInfoScreen: React.FC<Props> = ({
       height: '100%',
       paddingHorizontal: 12,
       paddingVertical: 0,
+    },
+    readOnlyInputContainer: {
+      backgroundColor: '#F3F4F6',
+      borderColor: '#E5E7EB',
+    },
+    readOnlyInput: {
+      color: '#6B7280',
     },
     separator: {
       flex: 0.1,

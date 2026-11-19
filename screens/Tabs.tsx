@@ -1,6 +1,6 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { Text, View } from "react-native";
 import React from "react";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import HomeStack from "./HomeStack";
 import MyItemsStack from "./MyItemsStack";
 import ItemStack from "./ItemStack";
@@ -19,11 +19,12 @@ type TabParamList = {
 
   const Tab = createBottomTabNavigator<TabParamList>();
 
-  const Screen = ({ label }: { label: string }) => (
-    <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-      <Text>{label}</Text>
-    </View>
-  );
+  type TabIconName = React.ComponentProps<typeof MaterialCommunityIcons>["name"];
+
+  const tabIcon = (name: TabIconName) =>
+    ({ color, size }: { color: string; size: number }) => (
+      <MaterialCommunityIcons name={name} color={color} size={size} />
+    );
 
   export default function Tabs({ setIsLoggedIn }: LoginScreenProps) {
     return (
@@ -33,7 +34,8 @@ type TabParamList = {
         component={HomeStack}
         options={{ 
           headerShown: false,
-          tabBarLabel: "Swapp"
+          tabBarLabel: "Swapp",
+          tabBarIcon: tabIcon("swap-horizontal"),
         }} // important
       />
       <Tab.Screen 
@@ -42,6 +44,7 @@ type TabParamList = {
         options={{ 
           headerShown: false,
           tabBarLabel: "Mis Items",
+          tabBarIcon: tabIcon("cube-outline"),
         }}
       />
         <Tab.Screen
@@ -50,12 +53,16 @@ type TabParamList = {
         options={{ 
           headerShown: false,
           tabBarLabel: "Crear Item",
+          tabBarIcon: tabIcon("plus-box-outline"),
         }}
       />
       <Tab.Screen
         name="Portal"
         component={PortalStack}
-        options={{ headerShown: false }} // important
+        options={{
+          headerShown: false,
+          tabBarIcon: tabIcon("lightning-bolt-outline"),
+        }} // important
       />
     
        {/* <Tab.Screen 
@@ -68,6 +75,7 @@ type TabParamList = {
         options={{ 
           headerShown: false,
           tabBarLabel: "Perfil",
+          tabBarIcon: tabIcon("account-circle-outline"),
          }}         
       >
         {/* Render via function to pass the prop into the Stack */}

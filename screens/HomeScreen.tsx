@@ -14,6 +14,7 @@ import {
 import {Item} from "./Item"
 import { PostType } from "../components/Post"
 import Post from "../components/Post"
+import AdContainer from '../components/AdContainer';
 import { getAllItems } from '../hooks/createItemHook';
 import  { _parseItems }   from '../utils/PostParsing';
 import { useRoute, useFocusEffect, RouteProp } from '@react-navigation/native';
@@ -130,6 +131,10 @@ const mockPosts: PostType[] = [
     status?: string
   }
 
+  type HomeFeedItem =
+    | { type: 'post'; post: PostItem }
+    | { type: 'ad'; id: string };
+
   type HomeRouteProp = RouteProp<RootStackParamList, 'Dashboard'>;
 
   export default function HomeScreen({ navigation }: any) {
@@ -244,16 +249,33 @@ const mockPosts: PostType[] = [
     return (
         <View style={{ flex: 1, backgroundColor: "#000" }}>
         <FlatList style={{ flex: 1,  }} contentContainerStyle={{ backgroundColor: "#000" }}
-          data={posts}
-          keyExtractor={(post) => post.id}
-          renderItem={({ item }) => <Post
-          key={item.id}
-          post={item}
-          isOffertable={true}
-          token="mock-token"
-          refreshToken="mock-refresh-token"
-          navigation={navigation}
-        />}
+          data={posts.flatMap<HomeFeedItem>((post, index) => {
+            const feedItems: HomeFeedItem[] = [{ type: 'post', post }];
+
+            if ((index + 1) % 5 === 0) {
+              feedItems.push({ type: 'ad', id: `ad-after-${post.id}` });
+            }
+
+            return feedItems;
+          })}
+          keyExtractor={item =>
+            item.type === 'post' ? item.post.id : item.id
+          }
+          renderItem={({ item }) => {
+            if (item.type === 'ad') {
+              return <AdContainer slotId={item.id} />;
+            }
+
+            return (
+              <Post
+                post={item.post}
+                isOffertable={true}
+                token="mock-token"
+                refreshToken="mock-refresh-token"
+                navigation={navigation}
+              />
+            );
+          }}
           showsVerticalScrollIndicator
           onEndReached={loadMorePosts}
           onEndReachedThreshold={0.5}

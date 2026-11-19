@@ -11,7 +11,7 @@ const Stack = createNativeStackNavigator<GalleryParamList>();
 export default function ItemStack() {
   return (
     <Stack.Navigator>
-      <Stack.Screen name="Gallery" component={GalleryScreen} />
+      <Stack.Screen name="Gallery" component={GalleryScreen} options={{ title: 'Galeria de Imagenes' }}/>
       <Stack.Screen
         name="ItemForm"
         component={ItemFormScreen}
