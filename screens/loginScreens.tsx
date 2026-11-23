@@ -1,233 +1,112 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  StyleSheet,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-} from 'react-native';
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
-
 import { loginUser } from '../hooks/loginHook';
-import  { saveTokens, saveUser } from '../servicesSecure/authStorage'
+import { saveTokens, saveUser } from '../servicesSecure/authStorage';
 import { savePushToken } from '../services/CreateUserService';
 import { registerForPushNotifications } from '../utils/PushNotification';
 
-export type LoginScreenProps = {
-  setIsLoggedIn: React.Dispatch<React.SetStateAction<boolean>>;
-  navigation: any;
-};
+export type LoginScreenProps = { setIsLoggedIn: React.Dispatch<React.SetStateAction<boolean>>; navigation: any };
 
 const LoginScreen = ({ setIsLoggedIn, navigation }: LoginScreenProps) => {
-  const [email, setEmail] = useState<string>('');
-  const [password, setPassword] = useState<string>('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const loginMutation = loginUser();
-
-  const handleCreateUser = () => {
-    console.log("create USER Clicked::::::");
-    console.log(navigation);
-    navigation.navigate("CreateUser")
-  };
-
-  const handleForgotPassword = () => {
-    console.log("forgot password selected");
-    console.log(navigation);
-    navigation.navigate("ForgotPassword")
-  };
+  const isSubmitting = loginMutation.isPending;
 
   const handleLogin = () => {
-    console.log("Login button pressed");
-    if (!email || !password) {  
-         //alert("Login clicked");
-         Alert.alert('Error', 'Please fill in all fields');
+    if (!email.trim() || !password) {
+      Alert.alert('Completa tus datos', 'Ingresa tu correo y contraseña para continuar.');
       return;
     }
-
-      loginMutation.mutate({
-       userName: email,
-        password: password,
-      }, {
-        onSuccess: async (response) => {
-          console.log('User created:', response.user);
-          console.log('refresh Tokens:', response.refreshToken);
-          console.log('Token access:', response.jwtToken);
-          await saveTokens(response.jwtToken, response.refreshToken);
-          await saveUser(response.user); 
-
-          try {
-            const pushToken = await registerForPushNotifications();
-            if (pushToken) {
-              await savePushToken(pushToken);
-            }
-          } catch (error) {
-            // A notification registration problem must not prevent a successful login.
-            console.warn('Unable to register push notifications:', error);
-          }
-
-          setIsLoggedIn(true)
-          
-        }, 
-        onError: (error) => {
-            //console.log(error);
-            Alert.alert('Error', `There is an error with your account. Please try again.`);
+    loginMutation.mutate({ userName: email.trim(), password }, {
+      onSuccess: async response => {
+        await saveTokens(response.jwtToken, response.refreshToken);
+        await saveUser(response.user);
+        try {
+          const pushToken = await registerForPushNotifications();
+          if (pushToken) await savePushToken(pushToken);
+        } catch (error) {
+          // Push registration must not block a successful sign-in.
+          console.warn('Unable to register push notifications:', error);
         }
-      });
-    //Alert.alert('Success', `Email: ${email}`);
+        setIsLoggedIn(true);
+      },
+      onError: () => Alert.alert('No pudimos iniciar sesión', 'Revisa tus datos e inténtalo nuevamente.'),
+    });
   };
 
   return (
-    <KeyboardAvoidingView
-      style={styles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-    >
-      <ScrollView
-        contentContainerStyle={styles.formContent}
-        keyboardShouldPersistTaps="handled"
-      >
-        <View style={styles.containerTitle}>
-          <Text style={styles.title}>Hola!</Text>
-          <Text style={styles.subtitle}>Inicia sesión para continuar en SwappMe</Text>
+    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <StatusBar barStyle="dark-content" backgroundColor="#FFFEFA" />
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <View style={styles.brandRow} accessibilityRole="header">
+          <View style={styles.brandMark}><Text style={styles.brandMarkText}>↔</Text></View>
+          <Text style={styles.brandText}>swapp<Text style={styles.brandAccent}>me</Text></Text>
         </View>
 
-        <TextInput
-          style={styles.input}
-          placeholder="Email"
-          placeholderTextColor="#666"
-          keyboardType="email-address"
-          autoCapitalize="none"
-          value={email}
-          onChangeText={setEmail}
-        />
+        <View style={styles.heroCard} accessible accessibilityLabel="Intercambia lo que ya no usas">
+          <View style={styles.heroOrbOne} /><View style={styles.heroOrbTwo} />
+          <Text style={styles.heroSwap}>↔</Text>
+          <Text style={styles.heroCopy}>Ya no usas?{`\n`}necesitas algo?{`\n`}aburrido? {`\n`} ENTONCES swaaaaaap.</Text>
+        </View>
 
-        <View style={styles.passwordInputContainer}>
-          <TextInput
-            style={styles.passwordInput}
-            placeholder="Password"
-            placeholderTextColor="#666"
-            selectionColor="#4CAF50"
-            secureTextEntry={!isPasswordVisible}
-            value={password}
-            onChangeText={setPassword}
-          />
-          <TouchableOpacity
-            onPress={() => setIsPasswordVisible(visible => !visible)}
-            accessibilityRole="button"
-            accessibilityLabel={isPasswordVisible ? 'Hide password' : 'Show password'}
-            style={styles.passwordVisibilityButton}
-          >
-            <Feather
-              name={isPasswordVisible ? 'eye-off' : 'eye'}
-              size={22}
-              color="#666"
-            />
+        <View style={styles.heading}>
+          <Text style={styles.title}>Qué bueno{`\n`}verte de nuevo.</Text>
+          <Text style={styles.subtitle}>Inicia sesión para seguir intercambiando.</Text>
+        </View>
+
+        <Field label="EMAIL" icon="mail">
+          <TextInput style={styles.input} placeholder="tu@email.com" placeholderTextColor="#8A9791" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" value={email} onChangeText={setEmail} editable={!isSubmitting} accessibilityLabel="Correo electrónico" returnKeyType="next" />
+        </Field>
+        <Field label="CONTRASEÑA" icon="lock">
+          <TextInput style={styles.input} placeholder="Tu contraseña" placeholderTextColor="#8A9791" secureTextEntry={!isPasswordVisible} autoComplete="password" textContentType="password" value={password} onChangeText={setPassword} editable={!isSubmitting} accessibilityLabel="Contraseña" returnKeyType="go" onSubmitEditing={handleLogin} />
+          <TouchableOpacity onPress={() => setIsPasswordVisible(value => !value)} accessibilityRole="button" accessibilityLabel={isPasswordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'} hitSlop={10} disabled={isSubmitting}>
+            <Feather name={isPasswordVisible ? 'eye-off' : 'eye'} size={19} color="#53625C" />
           </TouchableOpacity>
-        </View>
+        </Field>
 
-        <TouchableOpacity style={styles.button} onPress={handleLogin}>
-          <Text style={styles.buttonText}>Login</Text>
+        <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')} style={styles.forgotButton} accessibilityRole="button">
+          <Text style={styles.forgotText}>Olvidé mi contraseña</Text>
         </TouchableOpacity>
-
-        <View style={styles.accountActions}>
-          <TouchableOpacity onPress={handleForgotPassword}>
-            <Text style={styles.linkText}>¿Olvidaste tu contraseña?</Text>
-          </TouchableOpacity>
-          <TouchableOpacity onPress={handleCreateUser}>
-            <Text style={styles.linkText}>Crea una cuenta</Text>
-          </TouchableOpacity>
+        <TouchableOpacity style={[styles.primaryButton, isSubmitting && styles.primaryButtonDisabled]} onPress={handleLogin} disabled={isSubmitting} accessibilityRole="button" accessibilityLabel="Iniciar sesión">
+          {isSubmitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>Iniciar sesión</Text>}
+        </TouchableOpacity>
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>¿Aún no tienes cuenta?</Text>
+          <TouchableOpacity onPress={() => navigation.navigate('CreateUser')} disabled={isSubmitting}><Text style={styles.createAccountText}>Crear cuenta</Text></TouchableOpacity>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 };
 
+const Field = ({ label, icon, children }: { label: string; icon: React.ComponentProps<typeof Feather>['name']; children: React.ReactNode }) => (
+  <View style={styles.fieldGroup}>
+    <Text style={styles.label}>{label}</Text>
+    <View style={styles.inputShell}><Feather name={icon} size={18} color="#71807A" />{children}</View>
+  </View>
+);
+
 export default LoginScreen;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#F5F7FB',
-  },
-  formContent: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    paddingHorizontal: 28,
-    paddingVertical: 32,
-  },
-  containerTitle: {
-    alignItems: 'center',
-    marginBottom: 36,
-  },
-  title: {
-    color: '#1B2540',
-    fontSize: 30,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  subtitle: {
-    color: '#718096',
-    fontSize: 15,
-    marginTop: 8,
-    textAlign: 'center',
-  },
-  input: {
-    height: 50,
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    color: '#1B2540',
-    paddingHorizontal: 16,
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: '#D9E2F1',
-  },
-  passwordInputContainer: {
-    height: 50,
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    marginBottom: 22,
-    borderWidth: 1,
-    borderColor: '#D9E2F1',
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  passwordInput: {
-    flex: 1,
-    height: '100%',
-    paddingHorizontal: 16,
-    color: '#1B2540',
-  },
-  passwordVisibilityButton: {
-    padding: 14,
-  },
-  button: {
-    backgroundColor: '#2563EB',
-    height: 50,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#2563EB',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 3,
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 18,
-    fontWeight: '600',
-  },
-  accountActions: {
-    alignItems: 'center',
-    gap: 16,
-    marginTop: 24,
-  },
-  linkText: {
-    color: '#2563EB',
-    fontSize: 14,
-    fontWeight: '600',
-  },
+  container: { flex: 1, backgroundColor: '#FFFEFA' },
+  content: { flexGrow: 1, paddingHorizontal: 24, paddingTop: Platform.OS === 'android' ? 28 : 18, paddingBottom: 32 },
+  brandRow: { alignItems: 'center', flexDirection: 'row', marginBottom: 24 },
+  brandMark: { alignItems: 'center', backgroundColor: '#FF705E', borderRadius: 10, height: 32, justifyContent: 'center', marginRight: 8, width: 32 },
+  brandMarkText: { color: '#FFFFFF', fontSize: 19, fontWeight: '700', lineHeight: 22 },
+  brandText: { color: '#112A2A', fontSize: 24, fontWeight: '700', letterSpacing: -1.1 }, brandAccent: { color: '#FF705E' },
+  heroCard: { backgroundColor: '#C9F3DF', borderRadius: 22, height: 152, justifyContent: 'space-between', marginBottom: 30, overflow: 'hidden', padding: 19 },
+  heroOrbOne: { backgroundColor: '#B0E8D0', borderRadius: 60, height: 120, opacity: .75, position: 'absolute', right: -31, top: -35, width: 120 },
+  heroOrbTwo: { backgroundColor: '#DDF9EA', borderRadius: 45, bottom: -42, height: 88, left: 67, position: 'absolute', width: 88 },
+  heroSwap: { color: '#3E7968', fontSize: 40, fontWeight: '600', lineHeight: 42 }, heroCopy: { color: '#112A2A', fontSize: 17, fontWeight: '700', letterSpacing: -.45, lineHeight: 20, textAlign: 'right' },
+  heading: { marginBottom: 27 }, title: { color: '#112A2A', fontSize: 34, fontWeight: '700', letterSpacing: -1.35, lineHeight: 36 }, subtitle: { color: '#64736D', fontSize: 15, lineHeight: 21, marginTop: 9 },
+  fieldGroup: { marginBottom: 16 }, label: { color: '#65746D', fontSize: 11, fontWeight: '700', letterSpacing: 1.15, marginBottom: 7 },
+  inputShell: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#DCE5DF', borderRadius: 13, borderWidth: 1, flexDirection: 'row', height: 54, paddingHorizontal: 15 },
+  input: { color: '#112A2A', flex: 1, fontSize: 16, height: '100%', marginLeft: 10, paddingVertical: 0 },
+  forgotButton: { alignSelf: 'flex-end', justifyContent: 'center', marginTop: -7, minHeight: 44, paddingHorizontal: 3 }, forgotText: { color: '#D65343', fontSize: 14, fontWeight: '600' },
+  primaryButton: { alignItems: 'center', backgroundColor: '#FF705E', borderRadius: 13, elevation: 2, height: 54, justifyContent: 'center', marginTop: 11, shadowColor: '#C64E3D', shadowOffset: { width: 0, height: 5 }, shadowOpacity: .24, shadowRadius: 6 }, primaryButtonDisabled: { opacity: .68 }, primaryButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
+  footer: { alignItems: 'center', flexDirection: 'row', justifyContent: 'center', marginTop: 27 }, footerText: { color: '#64736D', fontSize: 14 }, createAccountText: { color: '#D65343', fontSize: 14, fontWeight: '700', marginLeft: 5 },
 });

@@ -17,7 +17,9 @@ import { ActionSheetProvider } from '@expo/react-native-action-sheet';
 import ForgetPasswordForm from "./screens/ForgotPasswordScreen"
 import ResetPasswordScreen from './screens/ResetPasswordScreen';
 import * as Notifications from 'expo-notifications';
+import { Platform } from 'react-native';
 import { navigateFromNotification } from './utils/notificationNavigation';
+import { getGoogleMobileAds } from './services/googleMobileAds';
 
 const client = new QueryClient();
 
@@ -43,7 +45,7 @@ export type LoginScreenProps = {
 function AuthStack({ setIsLoggedIn }: LoginScreenProps) {
   return (
     <Stack.Navigator>
-      <Stack.Screen name="Login">
+      <Stack.Screen name="Login" options={{ headerShown: false }}>
         {(props) => (
           <LoginScreen {...props} setIsLoggedIn={setIsLoggedIn} />
         )}
@@ -55,9 +57,9 @@ function AuthStack({ setIsLoggedIn }: LoginScreenProps) {
         )}
       </Stack.Screen>
 
-      <Stack.Screen name="ForgotPassword">
+      <Stack.Screen name="ForgotPassword" options={{ headerShown: false }}>
         {(props) => (
-           <ForgetPasswordForm  />
+           <ForgetPasswordForm navigation={props.navigation} />
         )}
       </Stack.Screen>
 
@@ -79,6 +81,21 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [isNavigationReady, setIsNavigationReady] = useState(false);
   const [initialNotificationData, setInitialNotificationData] = useState<unknown>();
+
+  useEffect(() => {
+    if (Platform.OS === 'web') {
+      return;
+    }
+
+    const googleMobileAds = getGoogleMobileAds();
+    if (!googleMobileAds) {
+      return;
+    }
+
+    googleMobileAds.default().initialize().catch(error =>
+      console.warn('Unable to initialize Google Mobile Ads:', error),
+    );
+  }, []);
   
   useEffect(() => {
     const bootstrap = async () => {

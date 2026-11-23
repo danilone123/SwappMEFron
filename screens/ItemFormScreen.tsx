@@ -10,7 +10,6 @@ import React, {
     Image,
     ScrollView,
     StyleSheet,
-    Switch,
     Text,
     TextInput,
     TouchableOpacity,
@@ -159,7 +158,7 @@ import React, {
     const [selectedCity, setSelectedCity] =
       useState<City | null>(null);
   
-    const [displaySearchSection] =
+    const [displaySearchSection, setDisplaySearchSection] =
       useState(true);
   
     const [showConditions, setShowConditions] =
@@ -182,44 +181,7 @@ import React, {
   
     const openConditions =
       useCallback(() => {
-        const validationMap = {
-          idOffer: [
-            {
-              value:
-                offerCategory?.name,
-              type: 'empty',
-              description:
-                'Este campo es necesario',
-            },
-          ],
-          idSearch: [
-            {
-              value:
-                searchCategory?.name,
-              type: 'empty',
-              description:
-                'Este campo es necesario',
-            },
-          ],
-  
-          search: [
-            {
-              value: search,
-              type: 'empty',
-              description:
-                'Este campo es necesario',
-            },
-          ],
-  
-          offer: [
-            {
-              value: offer,
-              type: 'empty',
-              description:
-                'Este campo es necesario',
-            },
-          ],
-  
+        const validationMap: Record<string, unknown[]> = {
           description: [
             {
               value: description,
@@ -229,6 +191,31 @@ import React, {
             },
           ],
         };
+
+        if (displaySearchSection) {
+          Object.assign(validationMap, {
+            idOffer: [{
+              value: offerCategory?.name,
+              type: 'empty',
+              description: 'Este campo es necesario',
+            }],
+            idSearch: [{
+              value: searchCategory?.name,
+              type: 'empty',
+              description: 'Este campo es necesario',
+            }],
+            search: [{
+              value: search,
+              type: 'empty',
+              description: 'Este campo es necesario',
+            }],
+            offer: [{
+              value: offer,
+              type: 'empty',
+              description: 'Este campo es necesario',
+            }],
+          });
+        }
   
         const results =
           executeValidations(
@@ -251,6 +238,7 @@ import React, {
         description,
         offerCategory,
         searchCategory,
+        displaySearchSection,
       ]);
 
       useLayoutEffect(() => {
@@ -326,11 +314,11 @@ import React, {
             ? itemTypes.OFFERS
             : itemTypes.DONATION,
       
-          title: offer,
+          title: displaySearchSection ? offer : description,
           urgency,
           cityId: selectedCity?.id,
       
-          products: [
+          products: displaySearchSection ? [
             {
               title: offer,
               type: 'offer',
@@ -345,7 +333,7 @@ import React, {
                 id: searchCategory?.id,
               },
             },
-          ],
+          ] : [],
       
           regions: [],
           communes: [],
@@ -542,9 +530,10 @@ import React, {
             }
           >
             <View
-              style={
-                styles.imageDescLine
-              }
+              style={[
+                styles.imageDescLine,
+                !displaySearchSection && styles.donationImageDescLine,
+              ]}
             >
 
                 
@@ -552,17 +541,19 @@ import React, {
                 source={{
                   uri: imageUri,
                 }}
-                style={
-                  styles.pictureImage
-                }
+                style={[
+                  styles.pictureImage,
+                  !displaySearchSection && styles.donationPictureImage,
+                ]}
                 onLoad={() => console.log('IMAGE LOADED')}
                 onError={(e) => console.log('IMAGE ERROR', e.nativeEvent)}
               />
   
               <View
-                style={
-                  styles.descriptionInput
-                }
+                style={[
+                  styles.descriptionInput,
+                  !displaySearchSection && styles.donationDescriptionInput,
+                ]}
               >
                 <TextInput
                   multiline
@@ -577,7 +568,7 @@ import React, {
                       styles.descriptionTextInput,
                     ]
                   }
-                  placeholder="Escribe una descripción"
+                    placeholder= {displaySearchSection ? "Escribe una descripción" : 'Escribe una descripción. Agrega toda la información que creas necesaria. Cantidad, tamaño , etc'}
                   placeholderTextColor={
                     colors.INPUT_TEXT
                   }
@@ -588,6 +579,46 @@ import React, {
             {renderValidationError(
               'description'
             )}
+
+            <View style={styles.typeSelector}>
+              <TouchableOpacity
+                onPress={() => {
+                  setDisplaySearchSection(true);
+                  setValidations({});
+                }}
+                style={[
+                  styles.typeOption,
+                  displaySearchSection && styles.typeOptionSelected,
+                ]}
+              >
+                <Text style={[
+                  styles.typeOptionText,
+                  displaySearchSection && styles.typeOptionTextSelected,
+                ]}>
+                  Intercambio
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => {
+                  setDisplaySearchSection(false);
+                  setValidations({});
+                }}
+                style={[
+                  styles.typeOption,
+                  !displaySearchSection && styles.typeOptionDonationSelected,
+                ]}
+              >
+                <Text style={[
+                  styles.typeOptionText,
+                  !displaySearchSection && styles.typeOptionTextSelected,
+                ]}>
+                  Donación
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {displaySearchSection && (
+              <>
   
             <View style={styles.line}>
               <View
@@ -606,7 +637,11 @@ import React, {
             <TextInput
               value={offer}
               onChangeText={setOffer}
-              style={[textStyles.input, styles.input]}
+              style={[
+                textStyles.input,
+                styles.input,
+                styles.tradeDetailsInput,
+              ]}
               placeholder="¿Que Ofreces?"
               placeholderTextColor={colors.INPUT_TEXT}
             />
@@ -634,8 +669,6 @@ import React, {
               'idOffer'
             )}
   
-            {displaySearchSection && (
-              <>
                 <View
                   style={
                     styles.line
@@ -658,7 +691,11 @@ import React, {
                     setSearch
                   }
                   style={
-                    [textStyles.input, styles.input]
+                    [
+                      textStyles.input,
+                      styles.input,
+                      styles.tradeDetailsInput,
+                    ]
                   }
                   placeholder="¿Que buscas?"
                   placeholderTextColor={colors.INPUT_TEXT}
@@ -720,16 +757,25 @@ import React, {
                   styles.urgencyLabel
                 }
               >
-                ¿Intercambios en todo
-                el pais?
+               {displaySearchSection 
+               ? '¿Intercambios en todo el pais?'
+                 : '¿Donaciones en todo el pais?'}
               </Text>
   
-              <Switch
-                value={acrossCountry}
-                onValueChange={
-                  setAcrossCountry
-                }
-              />
+              <TouchableOpacity
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: acrossCountry }}
+                accessibilityLabel="Intercambios en todo el país"
+                onPress={() => setAcrossCountry(!acrossCountry)}
+                style={[
+                  styles.checkbox,
+                  acrossCountry && styles.checkboxChecked,
+                ]}
+              >
+                {acrossCountry && (
+                  <Text style={styles.checkboxCheckmark}>✓</Text>
+                )}
+              </TouchableOpacity>
             </View>
 
             <View style={styles.line}>
@@ -775,7 +821,7 @@ import React, {
     formContainer: {
       marginTop: 10,
       marginHorizontal: 10,
-      gap: 8,
+      gap: 16,
     },
   
     line: {
@@ -788,6 +834,45 @@ import React, {
       ...globalStyles.containerHorizontal,
   
     },
+
+    donationImageDescLine: {
+      flexDirection: 'column',
+      gap: 12,
+    },
+
+    typeSelector: {
+      flexDirection: 'row',
+      gap: 8,
+    },
+
+    typeOption: {
+      alignItems: 'center',
+      backgroundColor: colors.WHITE,
+      borderColor: '#B8B8B8',
+      borderRadius: 8,
+      borderWidth: 1,
+      flex: 1,
+      paddingVertical: 10,
+    },
+
+    typeOptionSelected: {
+      backgroundColor: colors.PURPLE,
+      borderColor: colors.PURPLE,
+    },
+
+    typeOptionDonationSelected: {
+      backgroundColor: '#FF7A00',
+      borderColor: '#FF7A00',
+    },
+
+    typeOptionText: {
+      color: '#262626',
+      fontWeight: '600',
+    },
+
+    typeOptionTextSelected: {
+      color: colors.WHITE,
+    },
   
     urgencyLabel: {
       ...textStyles.label,
@@ -798,6 +883,29 @@ import React, {
   
     ratingContainer: {
       flex: 3,
+    },
+
+    checkbox: {
+      width: 24,
+      height: 24,
+      borderWidth: 1,
+      borderColor: '#B8B8B8',
+      borderRadius: 4,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.WHITE,
+    },
+
+    checkboxChecked: {
+      backgroundColor: colors.PURPLE,
+      borderColor: colors.PURPLE,
+    },
+
+    checkboxCheckmark: {
+      color: colors.WHITE,
+      fontSize: 16,
+      fontWeight: '700',
+      lineHeight: 19,
     },
 
     cityPicker: {
@@ -827,10 +935,20 @@ import React, {
       width: 150,
       height: 150,
     },
+
+    donationPictureImage: {
+      alignSelf: 'center',
+    },
   
     descriptionInput: {
       flex: 7,
       height: '100%',
+    },
+
+    donationDescriptionInput: {
+      flex: 0,
+      height: 150,
+      width: '100%',
     },
 
     descriptionTextInput: {
@@ -847,6 +965,10 @@ import React, {
       minHeight: 44,
       paddingHorizontal: 12,
       paddingVertical: 8,
+    },
+
+    tradeDetailsInput: {
+      minHeight: 88,
     },
   
     buttonOffer: {

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SwappME — Product redesign</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside class="rail">
+    <a class="brand" href="#top"><i>↔</i><span>swapp<span>me</span></span></a>
+    <p class="eyebrow">DESIGN EXPLORATION<br>v1.0 · NOV 2026</p>
+    <nav>
+      <a class="active" href="#top">Overview</a><a href="#flows">Key flows</a><a href="#library">Component library</a><a href="#notes">Notes & handoff</a>
+    </nav>
+    <div class="rail-bottom"><button id="theme" class="theme" aria-label="Cambiar tema">◐ <span>Dark canvas</span></button><p>Interactive prototype<br><strong>SwappME / Mobile</strong></p></div>
+  </aside>
+  <main id="top">
+    <header class="intro"><div><p class="eyebrow accent">THE EXCHANGE MARKETPLACE</p><h1>Trade what you have<br>for what you <em>love.</em></h1><p class="lede">A warmer, clearer marketplace designed around the thing that makes SwappME different: a good exchange between real people.</p></div><div class="intro-meta"><span>iOS + Android</span><span>Light + dark</span><button class="preview-btn" onclick="go('discover')">Open prototype</button></div></header>
+    <section class="principles"><article><b>01</b><h3>Discovery first</h3><p>Product photography earns the first glance; exchange intent, distance and trust settle the decision.</p></article><article><b>02</b><h3>Trade with clarity</h3><p>Every offer visualizes “theirs ↔ yours” before either party commits.</p></article><article><b>03</b><h3>Human by default</h3><p>People, questions and clear next steps are visible without competing with the item.</p></article></section>
+    <section class="canvas-head"><div><p class="eyebrow accent">FIGMA-STYLE CANVAS</p><h2>Core mobile screens</h2></div><div class="legend"><span class="dot"/> Existing flow <span class="dot future"/> Proposed inbox</div></section>
+    <section class="canvas" id="canvas">
+      <div class="phone-wrap featured"><label>01 · Discover</label><div class="phone"><div class="status">9:41 <span>◔ ◒ ▰</span></div><div class="screen discover" data-screen="discover"></div></div></div>
+      <div class="phone-wrap"><label>02 · Item details</label><div class="phone"><div class="status">9:41 <span>◔ ◒ ▰</span></div><div class="screen" data-screen="details"></div></div></div>
+      <div class="phone-wrap"><label>03 · Make an offer</label><div class="phone"><div class="status">9:41 <span>◔ ◒ ▰</span></div><div class="screen" data-screen="offer"></div></div></div>
+      <div class="phone-wrap"><label>04 · Create / images</label><div class="phone"><div class="status">9:41 <span>◔ ◒ ▰</span></div><div class="screen" data-screen="create"></div></div></div>
+      <div class="phone-wrap"><label>05 · Search + filters</label><div class="phone"><div class="status">9:41 <span>◔ ◒ ▰</span></div><div class="screen" data-screen="search"></div></div></div>
+      <div class="phone-wrap"><label>06 · My items</label><div class="phone"><div class="status">9:41 <span>◔ ◒ ▰</span></div><div class="screen" data-screen="myitems"></div></div></div>
+      <div class="phone-wrap"><label>07 · Activity / incoming</label><div class="phone"><div class="status">9:41 <span>◔ ◒ ▰</span></div><div class="screen" data-screen="activity"></div></div></div>
+      <div class="phone-wrap"><label>08 · Following</label><div class="phone"><div class="status">9:41 <span>◔ ◒ ▰</span></div><div class="screen" data-screen="following"></div></div></div>
+      <div class="phone-wrap"><label>09 · Questions</label><div class="phone"><div class="status">9:41 <span>◔ ◒ ▰</span></div><div class="screen" data-screen="questions"></div></div></div>
+      <div class="phone-wrap"><label>10 · Notifications</label><div class="phone"><div class="status">9:41 <span>◔ ◒ ▰</span></div><div class="screen" data-screen="notifications"></div></div></div>
+      <div class="phone-wrap"><label>11 · Profile</label><div class="phone"><div class="status">9:41 <span>◔ ◒ ▰</span></div><div class="screen" data-screen="profile"></div></div></div>
+      <div class="phone-wrap"><label>12 · Sign in</label><div class="phone"><div class="status">9:41 <span>◔ ◒ ▰</span></div><div class="screen" data-screen="login"></div></div></div>
+      <div class="phone-wrap"><label>13 · Create account</label><div class="phone"><div class="status">9:41 <span>◔ ◒ ▰</span></div><div class="screen" data-screen="signup"></div></div></div>
+      <div class="phone-wrap"><label>14 · Recover password</label><div class="phone"><div class="status">9:41 <span>◔ ◒ ▰</span></div><div class="screen" data-screen="forgot"></div></div></div>
+      <div class="phone-wrap"><label>15 · Reset password</label><div class="phone"><div class="status">9:41 <span>◔ ◒ ▰</span></div><div class="screen" data-screen="reset"></div></div></div>
+      <div class="phone-wrap"><label>16 · Personal details</label><div class="phone"><div class="status">9:41 <span>◔ ◒ ▰</span></div><div class="screen" data-screen="personal"></div></div></div>
+      <div class="phone-wrap"><label>17 · Password & security</label><div class="phone"><div class="status">9:41 <span>◔ ◒ ▰</span></div><div class="screen" data-screen="security"></div></div></div>
+    </section>
+    <section id="flows" class="flow-section"><p class="eyebrow accent">INTERACTION MODEL</p><h2>Critical paths, simplified</h2><div class="flows"><article><span>Discover</span><b>Find an item</b><i>→</i><b>See exchange fit</b><i>→</i><b>Offer your item</b><p>Exchange intent is a first-class card element, not hidden in the description.</p></article><article><span>Manage</span><b>Review offer</b><i>→</i><b>Open trade sheet</b><i>→</i><b>Accept & contact</b><p>Trade status, people and products remain visible at every decision.</p></article><article><span>Publish</span><b>Add photos</b><i>→</i><b>Describe trade</b><i>→</i><b>Preview & publish</b><p>A 3-step draft-safe flow turns the dense current form into manageable choices.</p></article></div></section>
+    <section id="library" class="library"><div><p class="eyebrow accent">FOUNDATION</p><h2>A system built for exchange</h2><p class="lede small">Soft ink, crisp mint, and a tiny flash of coral signal action without the generic “buy now” marketplace feeling.</p><div class="swatches"><span style="background:#112a2a">Ink<br>#112A2A</span><span style="background:#c9f3df">Mint<br>#C9F3DF</span><span style="background:#ff705e">Coral<br>#FF705E</span><span style="background:#f7f7f3">Mist<br>#F7F7F3</span></div></div><div class="library-card"><p>TYPE SCALE</p><strong>Fraunces</strong><h3>Trade better, together.</h3><span>DM Sans · 16 / 24 body</span><hr><p>BUTTONS & STATUS</p><button class="primary">Make an offer</button><button class="secondary">Save for later</button><div><em class="badge mint">Accepted</em><em class="badge coral">Needs reply</em></div></div></section>
+    <section id="notes" class="notes"><p class="eyebrow accent">REVIEW NOTES</p><h2>Design decisions ready for implementation</h2><div class="note-grid"><article><h3>Consolidated activity</h3><p>Keep the current Portal’s capabilities, but replace four dense tabs with an “Activity” hub and segmented lists. Unread counts and offer state are glanceable.</p></article><article><h3>Dedicated notification center</h3><p>Push deep links remain compatible. This new screen gives the user an in-app history, filters and clear read state.</p></article><article><h3>Accessible baseline</h3><p>16px body text, ≥44px tap targets, semantic status labels, high contrast text and no color-only state signaling.</p></article></div></section>
+  </main>
+  <div id="playground" class="playground" aria-hidden="true"><div class="prototype-top"><button onclick="closePlay()">× Close</button><span>INTERACTIVE PREVIEW</span><button onclick="togglePreviewTheme()">◐</button></div><div class="live-phone"><div class="status">9:41 <span>◔ ◒ ▰</span></div><div id="live" class="screen"></div></div><div class="proto-hint">Tap cards, tabs and actions to explore</div></div>
+  <script src="app.js"></script>
+</body></html>
