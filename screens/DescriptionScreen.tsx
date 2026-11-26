@@ -22,6 +22,9 @@ import { PostItem } from "./HomeScreen";
     OfferParamItem: {
       post: PostItem;
     };
+    MakeOffer: {
+      post: PostItem;
+    };
     DescriptionQuestion: {
       post?: PostItem;
       itemId?: string;

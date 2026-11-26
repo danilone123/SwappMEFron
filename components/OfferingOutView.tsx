@@ -206,22 +206,26 @@ import React, {
     return (
       <View style={styles.container}>
         <View style={styles.body}>
+          <View style={styles.screenHeader}>
+            <Text style={styles.eyebrow}>ACTIVIDAD</Text>
+            <Text style={styles.title}>Ofertas enviadas</Text>
+            <Text style={styles.subtitle}>
+              Sigue el estado de las propuestas que hiciste.
+            </Text>
+          </View>
           {offers.length === 0 && rejectedOffers.length === 0 ? (
             <View
               style={
                 styles.noItemsMessageContainer
               }
             >
-              <Text style={textStyles.label}>
-                No tienes ofertas realizadas
-              </Text>
+              <Text style={styles.emptyTitle}>No tienes ofertas enviadas</Text>
+              <Text style={styles.emptyCopy}>Cuando propongas un intercambio, podrás seguirlo desde aquí.</Text>
   
               <TouchableOpacity
                 onPress={loadItems}
               >
-                <Text style={textStyles.link}>
-                  Actualizar
-                </Text>
+                <Text style={styles.refreshText}>Actualizar</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -230,7 +234,7 @@ import React, {
               keyExtractor={item => item.id}
               renderItem={renderItem}
               ListFooterComponent={renderRejectedOffers}
-              style={styles.itemList}
+              contentContainerStyle={styles.itemList}
               refreshControl={
                 <RefreshControl
                   refreshing={isRefreshing}
@@ -249,31 +253,37 @@ import React, {
   
   const styles = StyleSheet.create({
     container: {
-      ...globalStyles.container,
-      width: '100%',
-      padding: 0,
+      flex: 1,
+      backgroundColor: '#FFFEFA',
     },
   
     body: {
-      width: '100%',
-      flex: 14,
-      alignItems: 'center',
-      justifyContent: 'center',
+      flex: 1,
     },
+    screenHeader: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 14 },
+    eyebrow: { color: '#E26151', fontSize: 11, fontWeight: '700', letterSpacing: 1.1 },
+    title: { color: '#112A2A', fontSize: 26, fontWeight: '700', letterSpacing: -0.7, marginTop: 4 },
+    subtitle: { color: '#64736D', fontSize: 14, lineHeight: 20, marginTop: 5 },
   
     noItemsMessageContainer: {
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center',
     },
+    emptyTitle: { color: '#112A2A', fontSize: 16, fontWeight: '700', textAlign: 'center' },
+    emptyCopy: { color: '#74827C', fontSize: 13, lineHeight: 19, marginTop: 7, paddingHorizontal: 36, textAlign: 'center' },
+    refreshText: { color: '#D65343', fontSize: 14, fontWeight: '700', marginTop: 16 },
   
     itemList: {
-      width: '100%',
-      height: '100%',
+      paddingHorizontal: 16,
+      paddingBottom: 28,
     },
     rejectedOffersTitle: {
-      ...textStyles.label,
-      marginTop: 16,
-      marginHorizontal: 10,
+      color: '#65746D',
+      fontSize: 12,
+      fontWeight: '700',
+      letterSpacing: 0.8,
+      marginTop: 18,
+      marginBottom: 10,
     },
   });

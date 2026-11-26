@@ -1,4 +1,5 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
 import React from "react";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import HomeStack from "./HomeStack";
@@ -26,17 +27,24 @@ type TabParamList = {
       <MaterialCommunityIcons name={name} color={color} size={size} />
     );
 
+  const homeTabOptions = ({ route }: { route: any }) => {
+    const activeScreen = getFocusedRouteNameFromRoute(route) ?? 'Dashboard';
+
+    return {
+      headerShown: false,
+      tabBarLabel: 'Swapp',
+      tabBarIcon: tabIcon('swap-horizontal'),
+      tabBarStyle: ['OfferParamItem', 'MakeOffer'].includes(activeScreen) ? { display: 'none' } : undefined,
+    };
+  };
+
   export default function Tabs({ setIsLoggedIn }: LoginScreenProps) {
     return (
       <Tab.Navigator>
          <Tab.Screen
         name="Home"
         component={HomeStack}
-        options={{ 
-          headerShown: false,
-          tabBarLabel: "Swapp",
-          tabBarIcon: tabIcon("swap-horizontal"),
-        }} // important
+        options={homeTabOptions}
       />
       <Tab.Screen 
         name="MyPost"

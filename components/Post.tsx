@@ -217,7 +217,7 @@ const Post: React.FC<Props> = ({
                 </View>
               )} */}
               <View style={styles.buttonContent}>
-                  <Text style={styles.textButton}>Swapp</Text>
+                  <Text style={styles.textButton}>Swap</Text>
                   <Feather name="chevron-right" style={styles.iconButton} />
                 </View>
             </TouchableOpacity>

@@ -11,6 +11,7 @@ export type MyPostParamList = {
         isOffertable: boolean;
         hideActions?: boolean;
         showQuestions?: boolean;
+      fromMyPosts?: boolean;
       };
 };
 
@@ -19,8 +20,8 @@ const Stack = createNativeStackNavigator<MyPostParamList>();
 export default function MyItemsStack() {
     return (
       <Stack.Navigator>
-        <Stack.Screen name="MyPosts" component={MyPosts} options={{ title: 'Tus Items'}} />
-        <Stack.Screen name="SinglePost" component={SinglePost} options={{ title: 'Item'}}/>
+        <Stack.Screen name="MyPosts" component={MyPosts} options={{ headerShown: false }} />
+        <Stack.Screen name="SinglePost" component={SinglePost} options={{ headerShown: false }}/>
       </Stack.Navigator>
     );
   }

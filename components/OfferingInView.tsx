@@ -247,20 +247,24 @@ import React, {
   />
   
         <View style={styles.body}>
+          <View style={styles.screenHeader}>
+            <Text style={styles.eyebrow}>ACTIVIDAD</Text>
+            <Text style={styles.title}>Ofertas recibidas</Text>
+            <Text style={styles.subtitle}>
+              Revisa qué artículos te proponen a cambio de los tuyos.
+            </Text>
+          </View>
           {isRefreshing ? (
             <LoadingIndicator />
           ) : offers.length === 0 ? (
             <View style={styles.noItemsMessageContainer}>
-              <Text style={textStyles.label}>
-                No tienes ofertas recibidas
-              </Text>
+              <Text style={styles.emptyTitle}>No tienes ofertas recibidas</Text>
+              <Text style={styles.emptyCopy}>Cuando alguien quiera intercambiar contigo, su propuesta aparecerá aquí.</Text>
   
               <TouchableOpacity
                 onPress={getItemsOfferedToMe}
               >
-                <Text style={textStyles.link}>
-                  Actualizar
-                </Text>
+                <Text style={styles.refreshText}>Actualizar</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -268,7 +272,7 @@ import React, {
               data={offers}
               keyExtractor={(item) => String(item.id)}
               renderItem={renderItem}
-              style={styles.itemList}
+              contentContainerStyle={styles.itemList}
               refreshControl={
                 <RefreshControl
                   refreshing={isRefreshing}
@@ -289,25 +293,23 @@ import React, {
   export default OfferingInView;
 
   const styles = StyleSheet.create({
-    container: {...globalStyles.container,
-      // width: '100%',
-      padding: 0,
-      margin: 0,
-      marginTop: 0,
-    },
+    container: { flex: 1, backgroundColor: '#FFFEFA' },
     body: {
-      width: '100%',
-      flex: 14,
-      alignItems: 'center',
-      justifyContent: 'center',
-      paddingVertical: 0,
+      flex: 1,
     },
+    screenHeader: { paddingHorizontal: 20, paddingTop: 20, paddingBottom: 14 },
+    eyebrow: { color: '#E26151', fontSize: 11, fontWeight: '700', letterSpacing: 1.1 },
+    title: { color: '#112A2A', fontSize: 26, fontWeight: '700', letterSpacing: -0.7, marginTop: 4 },
+    subtitle: { color: '#64736D', fontSize: 14, lineHeight: 20, marginTop: 5 },
     noItemsMessageContainer: {
       flexDirection: 'column',
       flex: 1,
       alignItems: 'center',
       justifyContent: 'center'
     },
+    emptyTitle: { color: '#112A2A', fontSize: 16, fontWeight: '700', textAlign: 'center' },
+    emptyCopy: { color: '#74827C', fontSize: 13, lineHeight: 19, marginTop: 7, paddingHorizontal: 36, textAlign: 'center' },
+    refreshText: { color: '#D65343', fontSize: 14, fontWeight: '700', marginTop: 16 },
     separator: {
       flex: 0.3,
       width: '100%',
@@ -317,8 +319,5 @@ import React, {
       marginBottom: 10,
       marginTop: 10,
     },
-    itemList: {
-      width: '100%',
-      height: '100%',
-    }
+    itemList: { paddingHorizontal: 16, paddingBottom: 28 },
   });

@@ -1,321 +1,56 @@
-import React, { FC, useMemo } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Image,
-  TouchableOpacity,
-} from 'react-native';
-
-import {
-  textStyles,
-  colors,
-  buttonStyles,
-} from '../styles';
-
+import React, { FC } from 'react';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { ItemStatus } from '../utils/constants';
-import AuthLoading from '../screens/AuthLoading';
 import { ItemsOffered } from '../services/CreateUserService';
 
-type ItemStatusType =
-  typeof ItemStatus[keyof typeof ItemStatus];
+type ItemStatusType = typeof ItemStatus[keyof typeof ItemStatus];
+type Props = { post: ItemsOffered; updateStatus: (post: ItemsOffered, status: ItemStatusType) => void; contactFunction: (post: ItemsOffered) => void };
+const EMPTY_IMAGE = 'https://www.generationsforpeace.org/wp-content/uploads/2018/03/empty.jpg';
+const imageFor = (images?: Record<string, string>) => images?.[Object.keys(images)[0]] || EMPTY_IMAGE;
 
-interface User {
-  userName?: string;
-  phone?: string;
-}
+const statusInfo = (status: string) => {
+  if (status === ItemStatus.PENDING) return { label: 'Pendiente', style: styles.pendingBadge };
+  if (status === ItemStatus.ACCEPTED) return { label: 'Aceptado', style: styles.acceptedBadge };
+  if (status === ItemStatus.COMPLETED) return { label: 'Finalizado', style: styles.completedBadge };
+  if (status === ItemStatus.REJECTED) return { label: 'Rechazado', style: styles.rejectedBadge };
+  return { label: 'Cancelado', style: styles.cancelledBadge };
+};
 
-interface Item {
-  images?: Record<string, string>;
-}
-
-interface OptionItem {
-  images: Record<string, string>;
-}
-
-interface OfferPost {
-  status: ItemStatusType;
-  loading?: boolean;
-
-  firstItem: {
-    item: Item;
-    user: User;
-  };
-
-  options: {
-    items: OptionItem[];
-  };
-}
-
-interface Props {
-  post: ItemsOffered;
-
-  updateStatus: (
-    post: ItemsOffered,
-    status: ItemStatusType
-  ) => void;
-
-  contactFunction: (
-    post: ItemsOffered
-  ) => void;
-}
-
-const EMPTY_IMAGE =
-  'https://www.generationsforpeace.org/wp-content/uploads/2018/03/empty.jpg';
-
-const OfferingOutItem: FC<Props> = ({
-  post,
-  updateStatus,
-  contactFunction,
-}) => {
-  const isRejected = post.status === ItemStatus.REJECTED;
-  const isCompleted = post.status === ItemStatus.COMPLETED;
-
-  const itemImage = useMemo(() => {
-    const images = post.firstItem.item?.images;
-
-    if (!images) {
-      return EMPTY_IMAGE;
-    }
-
-    const firstKey = Object.keys(images)[0];
-
-    return firstKey
-      ? images[firstKey]
-      : EMPTY_IMAGE;
-  }, [post]);
-
-  const renderContactButton = () => {
-    if (
-      post.status !== ItemStatus.ACCEPTED
-    ) {
-      return null;
-    }
-
-    return (
-      <TouchableOpacity
-        style={styles.buttonSearch}
-        onPress={() =>
-          contactFunction(post)
-        }
-      >
-          {/* style={styles.buttonOffer} */}
-        <Text >
-          Contactar
-        </Text>
-      </TouchableOpacity>
-    );
-  };
-
-  const renderPendingTag = () => {
-    if (
-      post.status !== ItemStatus.PENDING
-    ) {
-      return null;
-    }
-
-    return (
-      <View style={styles.buttonPending}>
-          {/* style={styles.buttonOffer} */}
-        <Text >
-          Pendiente
-        </Text>
-      </View>
-    );
-  };
+const OfferingOutItem: FC<Props> = ({ post, updateStatus, contactFunction }) => {
+  const status = post.status;
+  const disabled = status === ItemStatus.COMPLETED || status === ItemStatus.REJECTED || status === ItemStatus.CANCELLED;
+  const targetItem = post.firstItem.item;
+  const offeredItem = post.options.items[0];
+  const displayStatus = statusInfo(status);
 
   return (
-    <View
-      style={[
-        styles.container,
-        isCompleted && styles.completedContainer,
-        isRejected && styles.rejectedContainer,
-      ]}
-    >
-      <View style={styles.imgContainer}>
-        <Image
-          source={{ uri: itemImage }}
-          style={styles.img}
-        />
+    <View style={[styles.card, disabled && styles.disabledCard]}>
+      <View style={styles.cardHeader}>
+        <View style={styles.avatar}><Text style={styles.avatarText}>{(post.firstItem.user?.userName || 'A').slice(0, 1).toUpperCase()}</Text></View>
+        <View style={styles.person}><Text style={[styles.personName, disabled && styles.disabledText]}>{post.firstItem.user?.userName || 'Anónimo'}</Text><Text style={[styles.personCopy, disabled && styles.disabledText]}>recibió tu oferta</Text></View>
+        <View style={[styles.badge, displayStatus.style]}><Text style={styles.badgeText}>{displayStatus.label}</Text></View>
       </View>
-
-      <View style={styles.bodyContainer}>
-        <View style={styles.header}>
-          <Text
-            style={[
-              textStyles.pharagrah,
-              isRejected && styles.rejectedText,
-            ]}
-          >
-            {isRejected
-              ? 'Oferta rechazada'
-              : isCompleted
-                ? 'Oferta completada!'
-                : 'Has realizado una oferta a'}
-          </Text>
-          {/* style={textStyles.title_H2} */}
-          <Text >
-            {post.firstItem.user.userName ??
-              'Anónimo'}
-          </Text>
-        </View>
-
-        {post.options?.items?.length > 0 && (
-          <View style={styles.imagesContainer}>
-            {post.options.items.map(
-              item => {
-                const firstKey =
-                  Object.keys(
-                    item.images
-                  )[0];
-
-                return (
-                  <Image
-                    key={firstKey}
-                    style={styles.imageItem}
-                    resizeMode="contain"
-                    source={{
-                      uri: item.images[firstKey],
-                    }}
-                  />
-                );
-              }
-            )}
-          </View>
-        )}
+      <View style={styles.trade}>
+        <TradeItem image={imageFor(offeredItem?.images)} label="Ofreciste" title={offeredItem?.title || 'Tu artículo'} disabled={disabled} />
+        <View style={styles.exchangeIcon}><Feather name="repeat" size={15} color={disabled ? '#99A19D' : '#FF705E'} /></View>
+        <TradeItem image={imageFor(targetItem?.images)} label="Su artículo" title={targetItem?.title || 'Artículo solicitado'} disabled={disabled} />
       </View>
-
-      <View style={styles.buttonContainer}>
-        {renderContactButton()}
-
-        {renderPendingTag()}
-
-        {/* {post.loading ? (
-          <View style={styles.loading}>
-            <AuthLoading />
-          </View>
-        ) : ( */}
-        
-        {!isCompleted && !isRejected &&(
-          <TouchableOpacity
-            style={styles.buttonReject}
-            onPress={() =>
-              updateStatus(
-                post,
-                ItemStatus.CANCELLED
-              )
-            }
-          >
-              {/* style={styles.buttonOffer} */}
-            <Text >
-              Cancelar
-            </Text>
-          </TouchableOpacity>
-        )} 
-          
-        {/* )} */}
-      </View>
+      {post.offerComment ? <Text style={[styles.comment, disabled && styles.disabledText]}>“{post.offerComment}”</Text> : null}
+      {status === ItemStatus.PENDING ? <View style={styles.actions}><TouchableOpacity style={styles.cancelButton} onPress={() => updateStatus(post, ItemStatus.CANCELLED)}><Text style={styles.cancelText}>Cancelar</Text></TouchableOpacity></View> : null}
+      {status === ItemStatus.ACCEPTED ? <View style={styles.actions}><TouchableOpacity style={styles.contactButton} onPress={() => contactFunction(post)}><Text style={styles.contactText}>Contactar</Text></TouchableOpacity><TouchableOpacity style={styles.cancelButton} onPress={() => updateStatus(post, ItemStatus.CANCELLED)}><Text style={styles.cancelText}>Cancelar</Text></TouchableOpacity></View> : null}
     </View>
   );
 };
 
+const TradeItem = ({ image, label, title, disabled }: { image: string; label: string; title: string; disabled: boolean }) => <View style={styles.tradeItem}><Image source={{ uri: image }} style={[styles.itemImage, disabled && styles.disabledImage]} /><View style={styles.itemCopy}><Text style={[styles.itemLabel, disabled && styles.disabledText]}>{label}</Text><Text style={[styles.itemTitle, disabled && styles.disabledText]}>{title}</Text></View></View>;
+
 export default OfferingOutItem;
 
 const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    width: '100%',
-    paddingVertical: 10,
-    paddingHorizontal: 10,
-  },
-
-  completedContainer: {
-    backgroundColor: colors.GREEN,
-  },
-
-  rejectedContainer: {
-    backgroundColor: colors.GRAY,
-  },
-
-  rejectedText: {
-    color: colors.RED,
-  },
-
-  bodyContainer: {
-    flex: 8,
-    paddingLeft: 10,
-  },
-
-  buttonContainer: {
-    flex: 4,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  header: {
-    flex: 1,
-    margin: 3,
-  },
-
-  imgContainer: {
-    marginLeft: 8,
-    width: 50,
-    height: 50,
-    borderRadius: 40,
-    overflow: 'hidden',
-  },
-
-  img: {
-    width: 50,
-    height: 50,
-    borderRadius: 40,
-  },
-
-  imagesContainer: {
-    flexDirection: 'row',
-    flex: 1,
-    width: '100%',
-  },
-
-  imageItem: {
-    width: 50,
-    height: 50,
-    backgroundColor: colors.GRAY,
-    marginRight: 5,
-  },
-
-  buttonSearch: {
-    ...buttonStyles.small,
-    width: '100%',
-    backgroundColor: colors.WHITE,
-    borderColor: colors.GRAY,
-    borderWidth: 1,
-  },
-
-  buttonPending: {
-    ...buttonStyles.small,
-    width: '100%',
-    backgroundColor: colors.WHITE,
-    borderColor: colors.GREEN,
-    borderWidth: 1,
-  },
-
-  buttonReject: {
-    ...buttonStyles.small,
-    width: '100%',
-    backgroundColor: colors.WHITE,
-    borderColor: colors.RED,
-    borderWidth: 1,
-    marginTop: 5,
-  },
-
-  buttonOffer: {
-    ...textStyles.buttonSmall,
-    color: colors.BLACK,
-  },
-
-  loading: {
-    backgroundColor: colors.WHITE,
-    height: 40,
-  },
+  card: { backgroundColor: '#FFFFFF', borderColor: '#E1E9E3', borderRadius: 16, borderWidth: 1, marginBottom: 13, padding: 14 }, disabledCard: { backgroundColor: '#EEF0EE', borderColor: '#E0E3E0' },
+  cardHeader: { alignItems: 'center', flexDirection: 'row' }, avatar: { alignItems: 'center', backgroundColor: '#D9E8F3', borderRadius: 17, height: 34, justifyContent: 'center', width: 34 }, avatarText: { color: '#355468', fontSize: 14, fontWeight: '700' }, person: { flex: 1, marginLeft: 9 }, personName: { color: '#112A2A', fontSize: 14, fontWeight: '700' }, personCopy: { color: '#74827C', fontSize: 12, marginTop: 1 },
+  badge: { borderRadius: 7, paddingHorizontal: 7, paddingVertical: 4 }, pendingBadge: { backgroundColor: '#FFF0CB' }, acceptedBadge: { backgroundColor: '#DFF7E9' }, completedBadge: { backgroundColor: '#D9DEDC' }, rejectedBadge: { backgroundColor: '#F9DFDA' }, cancelledBadge: { backgroundColor: '#ECEEEB' }, badgeText: { color: '#43534C', fontSize: 10, fontWeight: '700' },
+  trade: { alignItems: 'center', flexDirection: 'row', marginVertical: 14 }, tradeItem: { alignItems: 'center', flex: 1, flexDirection: 'row' }, exchangeIcon: { alignItems: 'center', justifyContent: 'center', width: 38 }, itemImage: { borderRadius: 9, height: 58, width: 58 }, disabledImage: { opacity: 0.45 }, itemCopy: { flex: 1, flexShrink: 1, marginLeft: 7 }, itemLabel: { color: '#76857F', fontSize: 10 }, itemTitle: { color: '#263F36', flexShrink: 1, fontSize: 12, fontWeight: '700', lineHeight: 17, marginTop: 2 }, comment: { backgroundColor: '#F6F7F4', borderRadius: 8, color: '#53645D', fontSize: 13, lineHeight: 19, padding: 10 },
+  actions: { flexDirection: 'row', gap: 8, marginTop: 12 }, contactButton: { alignItems: 'center', backgroundColor: '#112A2A', borderRadius: 9, flex: 1, minHeight: 38, justifyContent: 'center' }, contactText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' }, cancelButton: { alignItems: 'center', backgroundColor: '#F1F3EF', borderRadius: 9, flex: 1, minHeight: 38, justifyContent: 'center' }, cancelText: { color: '#53645D', fontSize: 13, fontWeight: '700' }, disabledText: { color: '#7E8782' },
 });

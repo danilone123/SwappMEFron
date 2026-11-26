@@ -4,6 +4,7 @@ import HomeScreen from "./HomeScreen";
 import DescriptionScreen from "./DescriptionScreen";
 import { RootStackParamList } from "./DescriptionScreen";
 import  OfferForm from "./OfferForm";
+import MakeOffer from './MakeOffer';
 import DescriptionQuestionScreen from './DescriptionQuestionScreen';
 
 
@@ -17,6 +18,7 @@ export default function HomeStack() {
       <Stack.Screen name="Dashboard" component={HomeScreen} options={{ title: 'Swapp'}} />
       <Stack.Screen name="Details" component={DescriptionScreen} />
       <Stack.Screen name="OfferParamItem" component={OfferForm} options={{ title: 'Swapp this item'}}/>
+      <Stack.Screen name="MakeOffer" component={MakeOffer} options={{ headerShown: false }} />
       <Stack.Screen
         name="DescriptionQuestion"
         component={DescriptionQuestionScreen}
