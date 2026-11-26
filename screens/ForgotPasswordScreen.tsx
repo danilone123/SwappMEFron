@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import axios from 'axios';
 import { executeValidations } from '../utils/Utils';
 import { updateUserPassword } from '../hooks/createUserHook';
@@ -54,28 +55,29 @@ const ForgetPasswordForm: React.FC<ForgotPasswordFormProps> = ({ navigation }) =
   }, [validations]);
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFFEFA" />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <TouchableOpacity style={styles.backButton} onPress={handleBack} accessibilityRole="button" accessibilityLabel="Volver a iniciar sesión">
-          <Feather name="arrow-left" size={21} color="#112A2A" />
-        </TouchableOpacity>
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <KeyboardAvoidingView style={styles.keyboardAvoidingView} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <StatusBar barStyle="dark-content" backgroundColor="#FFFEFA" />
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <TouchableOpacity style={styles.backButton} onPress={handleBack} accessibilityRole="button" accessibilityLabel="Volver a iniciar sesión">
+            <Feather name="arrow-left" size={21} color="#112A2A" />
+          </TouchableOpacity>
 
-        <View style={styles.brandRow} accessibilityRole="header">
+          <View style={styles.brandRow} accessibilityRole="header">
           <View style={styles.brandMark}><Text style={styles.brandMarkText}>↔</Text></View>
           <Text style={styles.brandText}>swapp<Text style={styles.brandAccent}>me</Text></Text>
         </View>
 
-        <View style={styles.heroCard} accessible accessibilityLabel="Recuperación de contraseña">
+          <View style={styles.heroCard} accessible accessibilityLabel="Recuperación de contraseña">
           <View style={styles.heroOrbOne} /><View style={styles.heroOrbTwo} />
           <Text style={styles.heroIcon}>✦</Text>
           <Text style={styles.heroCopy}>Te ayudamos{`\n`}a volver a entrar.</Text>
         </View>
 
-        <Text style={styles.title}>Recupera tu{`\n`}contraseña.</Text>
-        <Text style={styles.subtitle}>Te enviaremos un código de verificación para que puedas crear una nueva contraseña.</Text>
+          <Text style={styles.title}>Recupera tu{`\n`}contraseña.</Text>
+          <Text style={styles.subtitle}>Te enviaremos un código de verificación para que puedas crear una nueva contraseña.</Text>
 
-        <View style={styles.fieldGroup}>
+          <View style={styles.fieldGroup}>
           <Text style={styles.label}>EMAIL O NOMBRE DE USUARIO</Text>
           <View style={[styles.inputShell, !!errorMessage && styles.inputShellError]}>
             <Feather name="mail" size={18} color="#71807A" />
@@ -99,13 +101,14 @@ const ForgetPasswordForm: React.FC<ForgotPasswordFormProps> = ({ navigation }) =
           {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
         </View>
 
-        <TouchableOpacity style={[styles.primaryButton, isSubmitting && styles.primaryButtonDisabled]} onPress={submit} disabled={isSubmitting} accessibilityRole="button" accessibilityLabel="Enviar código">
+          <TouchableOpacity style={[styles.primaryButton, isSubmitting && styles.primaryButtonDisabled]} onPress={submit} disabled={isSubmitting} accessibilityRole="button" accessibilityLabel="Enviar código">
           {isSubmitting ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.primaryButtonText}>Enviar código</Text>}
         </TouchableOpacity>
 
-        <Text style={styles.helperText}>El código llegará al correo asociado a tu cuenta.</Text>
-      </ScrollView>
-    </KeyboardAvoidingView>
+          <Text style={styles.helperText}>El código llegará al correo asociado a tu cuenta.</Text>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 };
 
@@ -113,6 +116,7 @@ export default ForgetPasswordForm;
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#FFFEFA' },
+  keyboardAvoidingView: { flex: 1 },
   content: { flexGrow: 1, paddingHorizontal: 24, paddingTop: Platform.OS === 'android' ? 18 : 10, paddingBottom: 34 },
   backButton: { alignItems: 'center', height: 44, justifyContent: 'center', marginLeft: -10, width: 44 },
   brandRow: { alignItems: 'center', flexDirection: 'row', marginBottom: 20, marginTop: 2 },
