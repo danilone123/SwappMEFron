@@ -7,12 +7,6 @@ import {
   StyleSheet
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import {
-    textStyles,
-    globalStyles,
-    colors,
-    buttonStyles
-  } from '../styles';
 import { PostItem } from '../screens/HomeScreen';
 import { RootStackParamList } from '../screens/MyPosts';
 
@@ -38,56 +32,28 @@ const FollowingItem: FC<Props> = ({
     });
   }, [navigation, post, isOffertable]);
 
-  const images = Object.values(post.images ?? {});
-
   return (
-    <View>
+    <View style={styles.card}>
       <TouchableOpacity
         style={styles.touchableContainer}
-        onPress={handlePress}>
+        onPress={handlePress}
+        accessibilityRole="button">
+        <Image
+          style={styles.image}
+          resizeMode="cover"
+          source={post.images || require('../assets/tecnologia.png')}
+        />
         <View style={styles.bodyContainer}>
-          <View>
-            <Text
-              style={textStyles.pharagrah}
-              numberOfLines={4}>
-              Sigues la publicación de
-            </Text>
-
-            <Text
-            //   style={textStyles.title_H2}
-              numberOfLines={4}>
-              {post.user.userName}
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.imagesContainer}>
-          {images.length > 0 ? (
-            images.map((uri, index) => (
-              <Image
-                key={`${uri}-${index}`}
-                style={styles.imageItem}
-                resizeMode="contain"
-                source={post.images}
-                // source={{ post.images }}
-              />
-            ))
-          ) : (
-            <Image
-              style={styles.imageItem}
-              resizeMode="contain"
-              source={require('../assets/tecnologia.png')}
-            />
-          )}
+          <Text style={styles.label}>PUBLICACIÓN DE {post.user.userName}</Text>
+          <Text style={styles.title} numberOfLines={2}>{post.offer || 'Artículo sin título'}</Text>
+          <Text style={styles.description} numberOfLines={2}>{post.description || 'Sin descripción disponible.'}</Text>
         </View>
       </TouchableOpacity>
 
       {isOffertable && (
         <View style={styles.buttonContainer}>
-          <TouchableOpacity
-            style={styles.buttonSearch}
-            onPress={callback}>
-            <Text>Ofertar</Text>
+          <TouchableOpacity style={styles.buttonOffer} onPress={callback} accessibilityRole="button">
+            <Text style={styles.buttonText}>Ofertar</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -98,54 +64,14 @@ const FollowingItem: FC<Props> = ({
 export default memo(FollowingItem);
 
 const styles = StyleSheet.create({
-    container: {
-      flexDirection: "row",
-      flex: 1,
-      height: "20%",
-      width: "100%",
-      paddingVertical: 10,
-      paddingHorizontal: 10,
-    },
-    touchableContainer: {
-      flex: 4,
-      flexDirection: 'row',
-    },
-    imagesContainer: {
-      flexDirection: "column",
-      flex: 1,
-      height: "20%",
-      width: "100%",
-    },
-    bodyContainer:{
-      flex: 3,
-    },
-    buttonContainer:{
-      flex:1,
-      justifyContent: "center",
-      alignItems: "center",
-    },
-    header:{
-      flex: 1,
-      margin: 3
-    },
-    imageItem:{
-      width: 50,
-      height: 50,
-      backgroundColor: colors.GRAY
-    },
-    line: {
-      flex: 1,
-      flexDirection: "row",
-      width: "100%",
-      alignItems: "center",
-    },
-    buttonSearch: {...buttonStyles.small,
-      backgroundColor: colors.WHITE,
-      borderColor: colors.GRAY,
-      borderWidth: 1
-    },
-    buttonOffer: {...textStyles.buttonSmall,
-      color:colors.BLACK,
-    }
-  
+    card: { backgroundColor: '#FFFFFF', borderColor: '#E1E9E3', borderRadius: 18, borderWidth: 1, marginBottom: 14, overflow: 'hidden' },
+    touchableContainer: { flexDirection: 'row', padding: 14 },
+    image: { backgroundColor: '#EAF8F1', borderRadius: 12, height: 100, width: 100 },
+    bodyContainer: { flex: 1, justifyContent: 'center', marginLeft: 14 },
+    label: { color: '#71807A', fontSize: 10, fontWeight: '700', letterSpacing: 0.6 },
+    title: { color: '#112A2A', fontSize: 17, fontWeight: '700', lineHeight: 22, marginTop: 6 },
+    description: { color: '#71807A', fontSize: 13, lineHeight: 18, marginTop: 5 },
+    buttonContainer: { alignItems: 'flex-end', borderTopColor: '#E7EEE9', borderTopWidth: 1, paddingHorizontal: 14, paddingVertical: 10 },
+    buttonOffer: { backgroundColor: '#FF705E', borderRadius: 10, paddingHorizontal: 18, paddingVertical: 9 },
+    buttonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
   });

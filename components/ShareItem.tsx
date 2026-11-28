@@ -5,21 +5,21 @@ import {
   TouchableOpacity,
   Alert,
 } from 'react-native';
-//import * as Linking from 'expo-linking';
 import { Feather } from '@expo/vector-icons';
 
 import { PostType } from './Post';
 
 type Props = {
   item: PostType;
+  style?: React.ComponentProps<typeof TouchableOpacity>['style'];
+  iconSize?: number;
+  iconColor?: string;
 };
 
-const ShareButton = ({ item }: Props) => {
+const ShareButton = ({ item, style, iconSize = 25, iconColor = 'gray' }: Props) => {
   const onShare = useCallback(async () => {
     try {
-      //const link = Linking.createURL(`item/${item.id}`);
-
-      const parts: string[] = ['[Swapp]'];
+      const parts: string[] = ['¡Mira este artículo en Swapp!'];
 
       if (item.offer) parts.push(`Intercambio: ${item.offer}`);
       if (item.search) parts.push(`Busco: ${item.search}`);
@@ -32,7 +32,6 @@ const ShareButton = ({ item }: Props) => {
       await Share.share({
         title: 'Swapp',
         message: parts.join('\n'),
-        url: 'https://yourdomain.com/item/123',
       });
     } catch (error) {
       Alert.alert(
@@ -43,8 +42,8 @@ const ShareButton = ({ item }: Props) => {
   }, [item]);
 
   return (
-    <TouchableOpacity onPress={onShare} activeOpacity={0.7}>
-      <Feather name="share" size={25} color="gray" style={styles.icon} />
+    <TouchableOpacity onPress={onShare} activeOpacity={0.7} style={style} accessibilityRole="button" accessibilityLabel="Compartir artículo">
+      <Feather name="share-2" size={iconSize} color={iconColor} style={styles.icon} />
     </TouchableOpacity>
   );
 };

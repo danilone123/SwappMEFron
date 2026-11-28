@@ -4,7 +4,7 @@ import {
   View,
   Text,
   StyleSheet,
-  Pressable,
+  TouchableOpacity,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -39,14 +39,15 @@ const CategoryAutocompleteContainer: FC<Props> = ({
     >
       <SafeAreaView style={styles.container} edges={['top']}>
         <View style={styles.header}>
-          <Pressable
+          <TouchableOpacity
             style={styles.backButton}
-            onPressIn={onCancel}
             onPress={onCancel}
-            android_ripple={{ color: '#D6D6D6' }}
+            accessibilityRole="button"
+            accessibilityLabel="Volver al formulario"
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
             <Text style={styles.backButtonText}>Atrás</Text>
-          </Pressable>
+          </TouchableOpacity>
           <Text style={styles.title}>Categorias</Text>
           <View style={styles.headerSpacer} />
         </View>

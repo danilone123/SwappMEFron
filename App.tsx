@@ -51,7 +51,7 @@ function AuthStack({ setIsLoggedIn }: LoginScreenProps) {
         )}
       </Stack.Screen>
 
-      <Stack.Screen name="CreateUser">
+      <Stack.Screen name="CreateUser" options={{ headerShown: false }}>
         {(props) => (
           <CreateUserScreen {...props} setIsLoggedIn={setIsLoggedIn} />
         )}

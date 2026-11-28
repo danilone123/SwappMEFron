@@ -4,16 +4,10 @@ import {
   FlatList,
   RefreshControl,
   Text,
-  TouchableOpacity,
   View,
   StyleSheet
 } from 'react-native';
-
-import {
-    textStyles,
-    globalStyles,
-    colors,
-  } from '../styles';
+import { Feather } from '@expo/vector-icons';
 
 import { getFollowingItems } from '../hooks/createItemHook';
 import { PostItem } from '../screens/HomeScreen';
@@ -100,79 +94,48 @@ const FollowingView: FC<Props> = ({
     [navigation, isOffertable],
   );
 
-  if (isRefreshing) {
-    return (
-      <View style={styles.container}>
-        <View style={styles.body}>
-          <LoadingIndicator />
-        </View>
-      </View>
-    );
-  }
-
   return (
     <View style={styles.container}>
-      <View style={styles.body}>
-        {items.length === 0 ? (
-          <View style={styles.noItemsMessageContainer}>
-            <Text style={textStyles.label}>
-              No tienes ofertas seguidas
-            </Text>
-
-            <TouchableOpacity onPress={loadItems}>
-              <Text style={textStyles.link}>Actualizar</Text>
-            </TouchableOpacity>
+      <FlatList
+        data={items}
+        keyExtractor={item => item.id.toString()}
+        renderItem={renderItem}
+        contentContainerStyle={styles.listContent}
+        ListHeaderComponent={
+          <View style={styles.heading}>
+            <Text style={styles.eyebrow}>TUS FAVORITOS</Text>
+            <Text style={styles.title}>Siguiendo</Text>
+            <Text style={styles.subtitle}>Los artículos que te interesan, en un solo lugar.</Text>
           </View>
-        ) : (
-          <FlatList
-            style={styles.itemList}
-            data={items}
-            keyExtractor={(item) => item.id.toString()}
-            renderItem={renderItem}
-            onEndReachedThreshold={0.1}
-            refreshControl={
-              <RefreshControl
-                refreshing={isRefreshing}
-                onRefresh={handleRefresh}
-                colors={[colors.BLUE]}
-              />
-            }
-          />
+        }
+        ListEmptyComponent={isRefreshing ? <LoadingIndicator /> : (
+          <View style={styles.emptyState}>
+            <View style={styles.emptyIcon}>
+              <Feather name="heart" size={24} color="#55796A" />
+            </View>
+            <Text style={styles.emptyTitle}>Aún no sigues artículos</Text>
+            <Text style={styles.emptyText}>Los artículos que sigas aparecerán aquí.</Text>
+          </View>
         )}
-      </View>
+        refreshControl={
+          <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} colors={['#FF705E']} tintColor="#FF705E" />
+        }
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-    container: {...globalStyles.container,
-      width: '100%',
-      padding: 0,
-  
-    },
-    body: {
-      width: '100%',
-      flex: 14,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    noItemsMessageContainer: {
-      flexDirection: 'column',
-      flex: 1,
-      alignItems: 'center',
-      justifyContent: 'center'
-    },
-    separator: {
-      flex: 0.3,
-      width: '100%',
-      height: '100%',
-      flexDirection: "column",
-      justifyContent: 'center',
-    },
-    itemList: {
-      width: '100%',
-      height: '100%',
-    }
+    container: { flex: 1, width: '100%', backgroundColor: '#FFFEFA' },
+    listContent: { flexGrow: 1, padding: 20, paddingBottom: 32 },
+    heading: { marginBottom: 24, marginTop: 8 },
+    eyebrow: { color: '#D65C4D', fontSize: 11, fontWeight: '700', letterSpacing: 1.2 },
+    title: { color: '#112A2A', fontFamily: 'serif', fontSize: 34, fontWeight: '700', marginTop: 6 },
+    subtitle: { color: '#71807A', fontSize: 15, lineHeight: 22, marginTop: 8 },
+    emptyState: { alignItems: 'center', backgroundColor: '#FFFFFF', borderColor: '#E1E9E3', borderRadius: 18, borderWidth: 1, padding: 28 },
+    emptyIcon: { alignItems: 'center', backgroundColor: '#EAF8F1', borderRadius: 26, height: 52, justifyContent: 'center', width: 52 },
+    emptyTitle: { color: '#112A2A', fontSize: 17, fontWeight: '700', marginTop: 14, textAlign: 'center' },
+    emptyText: { color: '#71807A', fontSize: 14, lineHeight: 20, marginTop: 6, textAlign: 'center' },
   });
 
 export default FollowingView;

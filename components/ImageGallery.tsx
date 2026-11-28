@@ -7,9 +7,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 
 import { colors } from '../styles';
-import * as MediaLibrary from 'expo-media-library';
 
 // type GalleryItem = {
 //   uri: string;
@@ -27,6 +27,7 @@ type TouchableImageProps = {
   keepSelectable?: boolean;
   onSelectItem?: (item: GalleryItem) => void;
   onUnselectItem?: (item: GalleryItem) => void;
+  isSelected?: boolean;
 };
 
 type ImageGalleryProps = {
@@ -35,6 +36,7 @@ type ImageGalleryProps = {
   singleSelect?: boolean;
   onSelectItem?: (item: GalleryItem) => void;
   onUnselectItem?: (item: GalleryItem) => void;
+  selectedId?: string | null;
 };
 
 const TouchableImage = memo(
@@ -44,6 +46,7 @@ const TouchableImage = memo(
     keepSelectable = true,
     onSelectItem,
     onUnselectItem,
+    isSelected = false,
   }: TouchableImageProps) => {
     const [selected, setSelected] = useState(false);
 
@@ -74,6 +77,7 @@ const TouchableImage = memo(
         onPress={handlePress}
         style={[
           styles.imageContainer,
+          isSelected && styles.activeImage,
           keepSelectable &&
             (selected ? styles.selected : styles.unselected),
         ]}
@@ -83,6 +87,11 @@ const TouchableImage = memo(
           style={styles.image}
           resizeMode="cover"
         />
+        {isSelected && (
+          <View style={styles.checkmark}>
+            <Feather name="check" size={13} color="#FFFFFF" />
+          </View>
+        )}
       </TouchableOpacity>
     );
   }
@@ -94,6 +103,7 @@ const ImageGallery = ({
   singleSelect = false,
   onSelectItem,
   onUnselectItem,
+  selectedId,
 }: ImageGalleryProps) => {
   const renderItem: ListRenderItem<GalleryItem> = ({ item }) => (
     <TouchableImage
@@ -102,15 +112,16 @@ const ImageGallery = ({
       keepSelectable={!singleSelect}
       onSelectItem={onSelectItem}
       onUnselectItem={onUnselectItem}
+      isSelected={item.id === selectedId}
     />
   );
 
   return (
-    <View>
+    <View style={styles.list}>
       <FlatList
         data={data}
         renderItem={renderItem}
-        keyExtractor={(item, index) => `${item.uri}-${index}`}
+        keyExtractor={item => item.id}
         numColumns={4}
         showsVerticalScrollIndicator={false}
       />
@@ -119,17 +130,17 @@ const ImageGallery = ({
 };
 
 const styles = StyleSheet.create({
-  imageContainer: {
-    width: '23.8%',
-    height: 100,
-    margin: '0.5%',
-  },
+  list: { flex: 1 },
+  imageContainer: { width: '25%', aspectRatio: 1, padding: 4 },
 
   image: {
     width: '100%',
     height: '100%',
     backgroundColor: colors.GRAY,
+    borderRadius: 10,
   },
+  activeImage: { borderColor: '#FF705E', borderRadius: 13, borderWidth: 2 },
+  checkmark: { alignItems: 'center', backgroundColor: '#FF705E', borderRadius: 11, height: 22, justifyContent: 'center', position: 'absolute', right: 8, top: 8, width: 22 },
 
   selected: {
     borderWidth: 3,

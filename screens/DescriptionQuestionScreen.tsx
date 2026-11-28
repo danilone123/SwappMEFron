@@ -302,7 +302,7 @@ export default function DescriptionQuestionScreen({ route, navigation }: Props) 
           ) : (
             <>
               <Feather name="send" size={16} color="#FFFFFF" />
-              <Text style={styles.sendButtonText}>Enviar</Text>
+              <Text style={styles.sendButtonText}>Enviarrrr</Text>
             </>
           )}
         </TouchableOpacity>

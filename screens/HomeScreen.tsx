@@ -1,348 +1,168 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  View,
-  Text,
-  FlatList,
-  Image,
-  StyleSheet,
-  Dimensions,
-  Pressable,
   ActivityIndicator,
+  FlatList,
+  ImageBackground,
   RefreshControl,
-} from "react-native";
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { RouteProp, useFocusEffect, useRoute } from '@react-navigation/native';
 
-import {Item} from "./Item"
-import { PostType } from "../components/Post"
-import Post from "../components/Post"
 import AdContainer from '../components/AdContainer';
 import { getAllItems } from '../hooks/createItemHook';
-import  { _parseItems }   from '../utils/PostParsing';
-import { useRoute, useFocusEffect, RouteProp } from '@react-navigation/native';
+import { getUser } from '../servicesSecure/authStorage';
+import { _parseItems } from '../utils/PostParsing';
 import { RootStackParamList } from './DescriptionScreen';
 
-const { width } = Dimensions.get("window");
+export interface PostItem {
+  id: string;
+  images: any;
+  type: string;
+  offer: string;
+  search: string;
+  description: string;
+  urgency: number;
+  follow: boolean;
+  numberFollowers: number;
+  numberComments: number;
+  showSwapp: any;
+  user: any;
+  placeToChange: string;
+  status?: string;
+}
 
-const mockPosts: PostType[] = [
-  {
-    id: '1',
-    follow: true,
-    numberFollowers: 12,
-    type: 'offers',
-    offer: 'Free laptop stand',
-    search: 'pc gamer',
-    description: 'A barely used aluminum laptop stand.',
-    placeToChange: 'London',
-    urgency: 2,
-    images: [],
-    user: {
-      userName: 'John Doe',
-    },
-    numberComments: 4,
-    showSwapp: true,
-  },
-  {
-    id: '2',
-    follow: false,
-    numberFollowers: 5,
-    type: 'donation',
-    offer: 'Winter clothes',
-    description: 'Looking for warm jackets.',
-    placeToChange: 'Manchester',
-    urgency: 3,
-    images: [],
-    user: {
-      userName: 'Sarah',
-    },
-    numberComments: 1,
-  },
-];
+type HomeFeedItem =
+  | { type: 'post'; post: PostItem }
+  | { type: 'ad'; id: string };
 
+type HomeRouteProp = RouteProp<RootStackParamList, 'Dashboard'>;
 
-  const FullScreenSwiper = ({ images }: { images: string[] }) => {
-    const [activeIndex, setActiveIndex] = useState(0);
+const FALLBACK_IMAGE = require('../assets/tecnologia.png');
 
-    const handleScroll = (event: any) => {
-        const index = Math.round(
-          event.nativeEvent.contentOffset.x / width
-        );
-        setActiveIndex(index);
-      };
+export default function HomeScreen({ navigation }: any) {
+  const route = useRoute<HomeRouteProp>();
+  const [posts, setPosts] = useState<PostItem[]>([]);
+  const [userName, setUserName] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const pageRef = useRef(0);
+  const isFetchingRef = useRef(false);
+  const getItemMutation = getAllItems();
 
-    return (
-        <View>
-      <FlatList
-        data={images}
-        keyExtractor={(_, index) => index.toString()}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        style={{ width }} 
-        onScroll={handleScroll}
-        renderItem={({ item }) => (
-          <Image source={{ uri: item }} style={styles.image} />
-        )}
-      />
-      {/* Pager dots */}
-      <View style={styles.pager}>
-        {images.map((_, index) => (
-          <View
-            key={index}
-            style={[
-              styles.dot,
-              { opacity: index === activeIndex ? 1 : 0.3 },
-            ]}
-          />
-        ))}
-      </View>
-      </View>
-    );
-  };
+  const fetchPosts = async (pageToFetch: number, resetList = false) => {
+    if (isFetchingRef.current) return;
+    isFetchingRef.current = true;
 
-  const ImageCell = ({ item, onPress }: { item: Item, onPress: (item: Item) => void }) => {
-    return (
-        <Pressable onPress={() => onPress(item)}>
-            <View style={styles.card}>
-          
-                <FullScreenSwiper images={item.images} />
-  
-                <View style={styles.textContainer}>
-                <Text style={styles.title}>{item.title}</Text>
-                <Text style={styles.description}>{item.description}</Text>
-                </View>
-            </View>
-        </Pressable>
-    );
-  };
-
-  export interface PostItem {
-    id: string;
-    images: any;
-    type: string;
-    offer: string;
-    search: string;
-    description: string;
-    urgency: number;
-    follow: boolean;
-    numberFollowers: number;
-    numberComments: number;
-    showSwapp: any;
-    user: any;
-    placeToChange: string
-    status?: string
-  }
-
-  type HomeFeedItem =
-    | { type: 'post'; post: PostItem }
-    | { type: 'ad'; id: string };
-
-  type HomeRouteProp = RouteProp<RootStackParamList, 'Dashboard'>;
-
-  export default function HomeScreen({ navigation }: any) {
-    const route = useRoute<HomeRouteProp>();
-    const [posts, setPosts] = useState<PostItem[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [refreshing, setRefreshing] = useState(false);
-    const pageRef = useRef(0);
-    const isFetchingRef = useRef(false);
-    const getItemMutation = getAllItems();
-    
-    const fetchPosts = async (pageToFetch: number, resetList = false) => {
-      if (isFetchingRef.current) {
-        return;
-      }
-
-      isFetchingRef.current = true;
-
-      if (resetList) {
-        setRefreshing(!loading);
-        setPosts([]);
-        pageRef.current = 0;
-      }
-
-      try {
-        const response = await getItemMutation.mutateAsync(pageToFetch);
-
-        if (response.length > 0) {
-
-          console.log('items from backend:::::::', response);
-          const items = _parseItems(response);
-  
-          setPosts(currentPosts =>
-            resetList ? items : [...currentPosts, ...items],
-          );
-          
-          pageRef.current = pageToFetch;
-        } else {
-          console.log('No more items');
-        }
-  
-        
-      } catch (error) {
-        console.log("error when getting items::::::", error);
-      } finally {
-        setLoading(false);
-        setRefreshing(false);
-        isFetchingRef.current = false;
-      }
+    if (resetList) {
+      setRefreshing(!loading);
+      pageRef.current = 0;
     }
 
-    const loadMorePosts = () => {
-      fetchPosts(pageRef.current + 1);
-    };
+    try {
+      const response = await getItemMutation.mutateAsync(pageToFetch);
+      const items = _parseItems(response);
+      setPosts(current => resetList ? items : [...current, ...items]);
+      if (response.length > 0) pageRef.current = pageToFetch;
+    } catch (error) {
+      console.error('Error loading items:', error);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+      isFetchingRef.current = false;
+    }
+  };
 
-    const refreshPosts = () => {
-      fetchPosts(0, true);
-    };
+  useFocusEffect(useCallback(() => {
+    const id = route.params?.id;
+    if (id) setPosts(current => current.filter(post => post.id !== id));
+  }, [route.params?.id]));
 
-    useFocusEffect(
-      React.useCallback(() => {
-        
-        const id = route.params?.id;
-        console.log("i should remove item when pop:::: id::::", route.params)
-        if (id) {
-          setPosts((currentPosts) =>
-          currentPosts.filter((post) => post.id !== id)
-          );
-        } 
-      }, [route.params])
-    );
+  useEffect(() => {
+    fetchPosts(0, true);
+    getUser().then(user => setUserName(user?.userName || '')).catch(error => {
+      console.error('Error loading user:', error);
+    });
+  }, [navigation]);
 
-    useEffect(() => {
-      fetchPosts(0, true);
-    }, [navigation]);
+  useEffect(() => {
+    const itemId = route.params?.itemId;
+    if (!itemId || loading) return;
+    const post = posts.find(current => current.id === itemId);
+    navigation.setParams({ itemId: undefined });
+    navigation.navigate('DescriptionQuestion', { post, itemId });
+  }, [loading, navigation, posts, route.params?.itemId]);
 
-    useEffect(() => {
-      const itemId = route.params?.itemId;
-      if (!itemId || loading) return;
+  const feed: HomeFeedItem[] = [];
+  posts.forEach((post, index) => {
+    feed.push({ type: 'post', post });
+    if ((index + 1) % 5 === 0) feed.push({ type: 'ad', id: `ad-after-${post.id}` });
+  });
 
-      const post = posts.find(currentPost => currentPost.id === itemId);
-      // A missing post is intentional: DescriptionQuestionScreen will load it
-      // from /items/{id}. Clear the params first so refocusing Dashboard does
-      // not reopen the screen.
-      navigation.setParams({ itemId: undefined });
-      navigation.navigate('DescriptionQuestion', { post, itemId });
-    }, [loading, navigation, posts, route.params?.itemId]);
+  const openPost = (post: PostItem) => navigation.navigate('OfferParamItem', { post });
 
-//   export default function HomeScreen() {
-    const handlePress = (item: Item) => {
-        console.log("Clicked::::::", item);
-        // navigate or do something here
-        console.log(navigation);
-        navigation.navigate("Details" as never, { item } as never);
-      };
-
-      if (loading) {
-        return (
-          <View
-            style={{
-              flex: 1,
-              justifyContent: "center",
-              alignItems: "center",
-              backgroundColor: "#000",
-            }}
-          >
-            <ActivityIndicator size="large" color="#fff" />
+  return (
+    <SafeAreaView style={styles.container}>
+      <FlatList
+        data={feed}
+        keyExtractor={item => item.type === 'ad' ? item.id : item.post.id}
+        contentContainerStyle={styles.content}
+        ListHeaderComponent={
+          <View>
+            <Text style={styles.brand}>↔ swapp<Text style={styles.brandAccent}>me</Text></Text>
+            <Text style={styles.hello}>{userName ? `Hola, ${userName}` : 'Hola'}</Text>
+            <Text style={styles.heading}>Encuentra tu{'\n'}<Text style={styles.headingAccent}>próximo intercambio.</Text></Text>
+            {posts.length > 0 && <Text style={styles.sectionTitle}>Explora artículos</Text>}
           </View>
-        );
-      }
-
-    return (
-        <View style={{ flex: 1, backgroundColor: "#000" }}>
-        <FlatList style={{ flex: 1,  }} contentContainerStyle={{ backgroundColor: "#000" }}
-          data={posts.flatMap<HomeFeedItem>((post, index) => {
-            const feedItems: HomeFeedItem[] = [{ type: 'post', post }];
-
-            if ((index + 1) % 5 === 0) {
-              feedItems.push({ type: 'ad', id: `ad-after-${post.id}` });
-            }
-
-            return feedItems;
-          })}
-          keyExtractor={item =>
-            item.type === 'post' ? item.post.id : item.id
-          }
-          renderItem={({ item }) => {
-            if (item.type === 'ad') {
-              return <AdContainer slotId={item.id} />;
-            }
-
-            return (
-              <Post
-                post={item.post}
-                isOffertable={true}
-                token="mock-token"
-                refreshToken="mock-refresh-token"
-                navigation={navigation}
-              />
-            );
-          }}
-          showsVerticalScrollIndicator
-          onEndReached={loadMorePosts}
-          onEndReachedThreshold={0.5}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={refreshPosts}
-              tintColor="#fff"
-            />
-          }
-        />
-      </View>
-    );
-  }
-
-const IMAGE_HEIGHT = 300;
+        }
+        ListEmptyComponent={loading ? (
+          <ActivityIndicator style={styles.emptyState} size="large" color="#FF705E" />
+        ) : (
+          <Text style={styles.emptyText}>Aún no hay artículos disponibles.</Text>
+        )}
+        renderItem={({ item }) => {
+          if (item.type === 'ad') return <AdContainer slotId={item.id} />;
+          const post = item.post;
+          return (
+            <TouchableOpacity onPress={() => openPost(post)} accessibilityRole="button" accessibilityLabel={`Ver ${post.offer || 'artículo'}`}>
+              <ImageBackground source={post.images || FALLBACK_IMAGE} style={styles.featured} imageStyle={styles.featuredImage}>
+                <View style={styles.featuredOverlay}>
+                  <Text style={styles.badge}>{post.type === 'donation' ? 'Donación' : 'Intercambio'}</Text>
+                  <Text style={styles.featuredTitle} numberOfLines={2}>{post.offer || 'Artículo sin título'}</Text>
+                  {!!post.search && <Text style={styles.featuredDetail} numberOfLines={1}>Busca: {post.search}</Text>}
+                  <Text style={styles.featuredDetail} numberOfLines={1}>{post.user?.userName || 'Usuario'} · {post.placeToChange || 'Bolivia'}</Text>
+                </View>
+              </ImageBackground>
+            </TouchableOpacity>
+          );
+        }}
+        onEndReached={() => { if (!loading && posts.length > 0) fetchPosts(pageRef.current + 1); }}
+        onEndReachedThreshold={0.5}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => fetchPosts(0, true)} tintColor="#FF705E" colors={['#FF705E']} />}
+        showsVerticalScrollIndicator={false}
+      />
+    </SafeAreaView>
+  );
+}
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#000",
-  },
-
-  card: {
-    width: width,
-    height: IMAGE_HEIGHT,
-    marginVertical: 10
-  },
-
-  image: { width: width, height: IMAGE_HEIGHT,
-    marginRight: 10,
-    borderRadius: 12,
-  },
-
-  pager: {
-    position: "absolute",
-    bottom: 10,
-    left: 0,
-    right: 0,
-    flexDirection: "row",
-    justifyContent: "center",
-  },
-
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: "#fff",
-    marginHorizontal: 4,
-  },
-
-  textContainer: {
-      //absolute is similar to zstack in ios
-    position: "absolute",
-    bottom: 16,
-    left: 16,
-  },
-
-  title: {
-    color: "#fff",
-    fontSize: 22,
-    fontWeight: "bold",
-  },
-
-  description: {
-    color: "#ddd",
-    fontSize: 14,
-    marginTop: 4,
-  },
+  container: { flex: 1, backgroundColor: '#FFFEFA' },
+  content: { paddingHorizontal: 20, paddingBottom: 32 },
+  brand: { color: '#112A2A', fontSize: 20, fontWeight: '800', marginTop: 12 },
+  brandAccent: { color: '#FF705E' },
+  hello: { color: '#607069', fontSize: 15, marginTop: 28 },
+  heading: { color: '#112A2A', fontFamily: 'serif', fontSize: 32, fontWeight: '700', letterSpacing: -1, lineHeight: 36, marginTop: 10 },
+  headingAccent: { color: '#E45C4B', fontStyle: 'italic' },
+  sectionTitle: { color: '#112A2A', fontSize: 20, fontWeight: '700', marginBottom: 14, marginTop: 28 },
+  featured: { backgroundColor: '#173B31', height: 230, justifyContent: 'flex-end', overflow: 'hidden', borderRadius: 18, marginBottom: 16 },
+  featuredImage: { borderRadius: 18 },
+  featuredOverlay: { alignItems: 'flex-start', backgroundColor: 'rgba(17, 42, 42, 0.68)', padding: 16 },
+  badge: { backgroundColor: '#C9F3DF', borderRadius: 7, color: '#173B31', fontSize: 11, fontWeight: '700', overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 5 },
+  featuredTitle: { color: '#FFFFFF', fontFamily: 'serif', fontSize: 23, fontWeight: '700', marginTop: 7 },
+  featuredDetail: { color: '#FFFFFF', fontSize: 13, marginTop: 3 },
+  emptyState: { marginTop: 32 },
+  emptyText: { color: '#71807A', fontSize: 15, marginTop: 32, textAlign: 'center' },
 });

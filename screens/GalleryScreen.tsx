@@ -1,321 +1,171 @@
-// GalleryScreen.tsx
+import React, { useCallback, useEffect, useLayoutEffect, useState } from 'react';
+import {
+  ActivityIndicator,
+  Dimensions,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import * as MediaLibrary from 'expo-media-library';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 
-import React, {
-    useCallback,
-    useEffect,
-    useLayoutEffect,
-    useState,
-  } from 'react';
-  
-  import {
-    Dimensions,
-    Image,
-    Platform,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
-  } from 'react-native';
-  
-  import * as MediaLibrary from 'expo-media-library';
- 
-  //import ImageCropper from 'react-native-simple-image-cropper';
-  // import { CropZoom } from 'react-native-zoom-toolkit';
-  
-  import { NativeStackScreenProps } from '@react-navigation/native-stack';
-  //import { useDispatch } from 'react-redux';
-  
-  import ImageGallery, { GalleryItem } from '../components/ImageGallery';
-  //import AppCamera from '../components/AppCamera';
-  import LoadingIndicator from '../components/LoadingIndicator';
-  //import GalleryItem from '../components/ImageGallery';
-  
-  
-  import {
-    buttonStyles,
-    colors,
-    globalStyles,
-    textStyles,
-  } from '../styles';
 import ExpoCropper from '../components/ExpoCropper';
-  
-  const { width } = Dimensions.get('window');
-  
-  const CROP_AREA_WIDTH = width;
-  const CROP_AREA_HEIGHT = width - width * 0.2;
-  
-  export type GalleryParamList = {
-    Gallery: undefined;
-    ImageCrop: {
-      imageSelected: MediaLibrary.Asset | CapturedImage;
-    };
-    ItemForm: {
-      imageUri: string;
-      type?: string;
-      fileName?: string;
-    };
-  };
-  
-  type Props = NativeStackScreenProps<GalleryParamList, 'Gallery'>;
-  
-  type CapturedImage = {
-    uri: string;
-  };
-  
-  type CropperParams = Record<string, unknown>;
-  
-  const GalleryScreen: React.FC<Props> = ({ navigation }) => {
-    //const dispatch = useDispatch();
-  
-    const [gallerySelected, setGallerySelected] = useState(true);
-    const [data, setData] = useState<MediaLibrary.Asset[]>([]);
-    const [isProcessing, setIsProcessing] = useState(false);
-    const [isGalleryLoading, setIsGalleryLoading] = useState(true);
-  
-    const [imageSelected, setImageSelected] = useState<
-      MediaLibrary.Asset | CapturedImage | null
-    >(null);
-  
-    const [cropperParams, setCropperParams] =
-      useState<CropperParams>({});
-  
-    const requestPermissions = useCallback(async () => {
-      setIsGalleryLoading(true);
+import ImageGallery, { GalleryItem } from '../components/ImageGallery';
 
-      try {
-        const { status } =
-          await MediaLibrary.requestPermissionsAsync();
+const { width } = Dimensions.get('window');
+const CROP_AREA_WIDTH = width;
+const CROP_AREA_HEIGHT = width * 0.8;
 
-        if (status !== 'granted') {
-          console.warn('Access to photos denied');
-          return;
-        }
+type CapturedImage = { uri: string };
 
-        const media = await MediaLibrary.getAssetsAsync({
-          first: 200,
-          mediaType: MediaLibrary.MediaType.photo,
-          sortBy: [MediaLibrary.SortBy.default],
-        });
+export type GalleryParamList = {
+  Gallery: undefined;
+  ImageCrop: { imageSelected: MediaLibrary.Asset | CapturedImage };
+  ItemForm: { imageUri?: string; type?: string; fileName?: string } | undefined;
+};
 
-        // iOS may return a Photos-library URI that the cropper cannot read, so
-        // resolve a local URI there. Avoid this on Android because resolving
-        // full asset info reads EXIF location metadata and requires
-        // ACCESS_MEDIA_LOCATION.
-        const assets = Platform.OS === 'ios'
-          ? await Promise.all(
-              media.assets.map(async (asset) => {
-                const info = await MediaLibrary.getAssetInfoAsync(asset);
+type Props = NativeStackScreenProps<GalleryParamList, 'Gallery'>;
 
-                return {
-                  ...asset,
-                  uri: info.localUri ?? asset.uri,
-                };
-              })
-            )
-          : media.assets;
+const GalleryScreen: React.FC<Props> = ({ navigation }) => {
+  const [data, setData] = useState<MediaLibrary.Asset[]>([]);
+  const [isGalleryLoading, setIsGalleryLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [imageSelected, setImageSelected] = useState<MediaLibrary.Asset | CapturedImage | null>(null);
 
-        setData(assets);
-
-        if (assets.length > 0) {
-          setImageSelected(assets[0]);
-        }
-      } catch (error) {
-        console.warn('Unable to load photos:', error);
-      } finally {
-        setIsGalleryLoading(false);
+  const requestPermissions = useCallback(async () => {
+    setIsGalleryLoading(true);
+    setLoadError(null);
+    try {
+      const { status } = await MediaLibrary.requestPermissionsAsync();
+      if (status !== 'granted') {
+        setLoadError('Permite el acceso a tus fotos para seleccionar una imagen.');
+        return;
       }
-    }, []);
-  
-    useEffect(() => {
-        requestPermissions();
-    }, [requestPermissions]);
-  
-    useLayoutEffect(() => {
-      navigation.setOptions({
-        headerRight: () => (
-          <View style={styles.headerButtonContainer}>
-            {isProcessing || isGalleryLoading ? (
-              <LoadingIndicator />
+
+      const media = await MediaLibrary.getAssetsAsync({
+        first: 200,
+        mediaType: MediaLibrary.MediaType.photo,
+        sortBy: [MediaLibrary.SortBy.default],
+      });
+      // Resolve Photos-library URIs on iOS so the preview can read them.
+      const assets = Platform.OS === 'ios'
+        ? await Promise.all(media.assets.map(async asset => {
+            const info = await MediaLibrary.getAssetInfoAsync(asset);
+            return { ...asset, uri: info.localUri ?? asset.uri };
+          }))
+        : media.assets;
+
+      setData(assets);
+      if (assets.length > 0) {
+        setImageSelected(assets[0]);
+        setSelectedId(assets[0].id);
+      }
+    } catch (error) {
+      console.warn('Unable to load photos:', error);
+      setLoadError('No se pudieron cargar tus fotos. Inténtalo nuevamente.');
+    } finally {
+      setIsGalleryLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    requestPermissions();
+  }, [requestPermissions]);
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      title: 'Selecciona una foto',
+      headerStyle: { backgroundColor: '#FFFEFA' },
+      headerTintColor: '#112A2A',
+      headerShadowVisible: false,
+      headerRight: () => (
+        <TouchableOpacity
+          onPress={() => {
+            if (imageSelected) navigation.popTo('ItemForm', { imageUri: imageSelected.uri });
+          }}
+          disabled={!imageSelected || isGalleryLoading}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !imageSelected || isGalleryLoading }}
+        >
+          {/* <Text style={[styles.next, (!imageSelected || isGalleryLoading) && styles.nextDisabled]}>
+            Siguiente
+          </Text> */}
+        </TouchableOpacity>
+      ),
+    });
+  }, [navigation, imageSelected, isGalleryLoading]);
+
+  return (
+    <View style={styles.container}>
+      {isGalleryLoading ? (
+        <View style={styles.centered}>
+          <ActivityIndicator size="large" color="#FF705E" />
+          <Text style={styles.stateText}>Cargando tus fotos...</Text>
+        </View>
+      ) : (
+        <>
+          <View style={styles.intro}>
+            <Text style={styles.eyebrow}>CREA TU PUBLICACIÓN</Text>
+            <Text style={styles.title}>Elige una buena foto.</Text>
+            <Text style={styles.subtitle}>Muestra tu artículo para que otros puedan descubrirlo.</Text>
+          </View>
+          <View style={styles.preview}>
+            {imageSelected ? (
+              <ExpoCropper
+                uri={imageSelected.uri}
+                cropWidth={CROP_AREA_WIDTH}
+                cropHeight={CROP_AREA_HEIGHT}
+                onCropped={uri => setImageSelected({ uri })}
+              />
             ) : (
-              <TouchableOpacity
-                onPress={() => {
-                  if (!imageSelected) return;
-  
-                  //navigation.navigate('ItemForm');
-                  navigation.navigate('ItemForm', {
-                    imageUri: imageSelected.uri,
-                  });
-                }}
-              >
-                <Text style={textStyles.link}>Siguiente</Text>
-              </TouchableOpacity>
+              <View style={styles.emptyPreview}>
+                <Feather name="image" size={28} color="#78988A" />
+                <Text style={styles.emptyText}>{loadError || 'No encontramos fotos en tu galería.'}</Text>
+              </View>
             )}
           </View>
-        ),
-      });
-    }, [navigation, imageSelected, isGalleryLoading, isProcessing]);
-  
-    const handleCropperParams = useCallback(
-      (params: CropperParams) => {
-        setCropperParams(params);
-      },
-      [],
-    );
-  
-    return (
-      <View style={styles.container}>
-        {gallerySelected && isGalleryLoading ? (
-          <View style={styles.galleryLoadingContainer}>
-            <LoadingIndicator />
+          <View style={styles.galleryHeader}>
+            <Text style={styles.galleryTitle}>Tus fotos</Text>
+            <Text style={styles.galleryHint}>Selecciona una</Text>
           </View>
-        ) : gallerySelected ? (
-          <View style={styles.galleryTabContainer}>
-            <View style={styles.imageSelectedContainer}>
-              {!imageSelected ? (
-                <Text style={styles.emptyText}>
-                  Seleccione Imagen
-                </Text>
-              ) : (
-                <ExpoCropper
-                  uri={imageSelected.uri}
-                  cropWidth={CROP_AREA_WIDTH}
-                  cropHeight={CROP_AREA_HEIGHT}
-                  onCropped={(uri) => {
-                    console.log('Cropped:', uri);
-                    setImageSelected({ uri });
-                 }}
-                />
-              )}
-            </View>
-  
-            <View style={styles.galleryContainer}>
-              <ImageGallery
-                data={data}
-                singleSelect
-                callback={(item: GalleryItem) =>
-                  setImageSelected(item)
-                }
-              />
-            </View>
+          <View style={styles.gallery}>
+            <ImageGallery
+              data={data}
+              singleSelect
+              selectedId={selectedId}
+              callback={(item: GalleryItem) => {
+                setImageSelected(item);
+                setSelectedId(item.id);
+              }}
+            />
           </View>
-        ) : (
-          <View style={styles.cameraContainer}>
-            {/* <AppCamera
-              onPictureTook={(photo: CapturedImage) =>
-                setImageSelected(photo)
-              }
-              onConfigurePicture={() =>
-                setGallerySelected(true)
-              }
-            /> */}
-          </View>
-        )}
-  
-        <View style={styles.footerContainer}>
-          <View style={styles.buttonContainer}>
-            <TouchableOpacity
-              style={styles.button}
-              onPress={() => setGallerySelected(true)}
-            >
-              <Text
-                style={
-                  gallerySelected
-                    ? styles.linkOff
-                    : styles.linkOn
-                }
-              >
-                Gallery
-              </Text>
-            </TouchableOpacity>
-  
-            <TouchableOpacity
-              style={styles.button}
-              onPress={() => setGallerySelected(false)}
-            >
-              <Text
-                style={
-                  gallerySelected
-                    ? styles.linkOn
-                    : styles.linkOff
-                }
-              >
-                Foto
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      </View>
-    );
-  };
-  
-  export default GalleryScreen;
-  
-  const styles = StyleSheet.create({
-    container: {
-      ...globalStyles.container,
-      padding: 0,
-      margin: 0,
-    },
-  
-    galleryTabContainer: {
-      flex: 10,
-      width: '100%',
-    },
+        </>
+      )}
+    </View>
+  );
+};
 
-    galleryLoadingContainer: {
-      flex: 10,
-      width: '100%',
-    },
-  
-    imageSelectedContainer: {
-      width: '100%',
-      height: CROP_AREA_HEIGHT,
-      justifyContent: 'center',
-      backgroundColor: 'white',
-    },
-  
-    galleryContainer: {
-      flex: 5,
-      width: '100%',
-    },
-  
-    cameraContainer: {
-      flex: 10,
-      width: '100%',
-      height: '100%',
-    },
-  
-    footerContainer: {
-      flex: 1,
-    },
-  
-    buttonContainer: {
-      ...globalStyles.containerHorizontal,
-      justifyContent: 'space-between',
-      alignItems: 'center',
-    },
-  
-    button: {
-      ...buttonStyles.link,
-      flex: 5,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-  
-    headerButtonContainer: {
-      paddingRight: 20,
-    },
-  
-    linkOn: {
-      ...textStyles.link,
-    },
-  
-    linkOff: {
-      ...textStyles.link,
-      color: colors.GRAY,
-    },
-  
-    emptyText: {
-      textAlign: 'center',
-    },
-  });
+export default GalleryScreen;
+
+const styles = StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#FFFEFA' },
+  intro: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 18 },
+  eyebrow: { color: '#D65C4D', fontSize: 11, fontWeight: '700', letterSpacing: 1.2 },
+  title: { color: '#112A2A', fontFamily: 'serif', fontSize: 28, fontWeight: '700', marginTop: 7 },
+  subtitle: { color: '#71807A', fontSize: 14, lineHeight: 20, marginTop: 7 },
+  preview: { width: '100%', height: CROP_AREA_HEIGHT, backgroundColor: '#EAF8F1' },
+  emptyPreview: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  emptyText: { color: '#60786B', fontSize: 14, lineHeight: 20, marginTop: 12, textAlign: 'center' },
+  galleryHeader: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 20, paddingBottom: 12 },
+  galleryTitle: { color: '#112A2A', fontSize: 19, fontWeight: '700' },
+  galleryHint: { color: '#71807A', fontSize: 13 },
+  gallery: { flex: 1, paddingHorizontal: 16 },
+  centered: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  stateText: { color: '#71807A', fontSize: 14, marginTop: 12 },
+  next: { color: '#E15444', fontSize: 15, fontWeight: '700' },
+  nextDisabled: { opacity: 0.4 },
+});

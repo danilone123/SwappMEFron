@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
   View,
   Text,
@@ -8,20 +8,16 @@ import {
   TextStyle
 } from 'react-native';
 
-import { AntDesign, Entypo, Feather } from '@expo/vector-icons';
+import { Entypo, Feather } from '@expo/vector-icons';
 
-import { useMutation } from '@tanstack/react-query';
 
 import ProductRow from './ProductRow';
 // import Rating from './Rating';
-// import ShareItem from './ShareItem';
 import PostAvatar from './PostAvatar';
 import Rating from './Rating';
-import ShareItem from './ShareItem';
 
 import { textStyles, globalStyles, colors } from '../styles';
 import { itemTypes } from '../utils/constants';
-import { updateFollowItem } from '../hooks/createItemHook';
 
 // 👉 replace with your real API function
 // import { followItem } from '../services/followService';
@@ -74,58 +70,6 @@ const Post: React.FC<Props> = ({
   navigation,
   // openMessagesModal,
 }) => {
-  const updateFollowItemMutation = updateFollowItem();
-  const [follows, setFollows] = useState<boolean>(false);
-  const [numberFollowers, setNumberFollowers] = useState<number>(0);
-
-  useEffect(() => {
-    setFollows(post.follow);
-    setNumberFollowers(post.numberFollowers);
-  }, [post]);
-
-  // ------------------
-  // MUTATION
-  // ------------------
-  // const followMutation = useMutation({
-  //   mutationFn: () =>
-  //     followItem({
-  //       token,
-  //       refreshToken,
-  //       itemId: post.id,
-  //       follows: !follows,
-  //     }),
-
-  //   onSuccess: () => {
-  //     setFollows((prev) => !prev);
-  //     setNumberFollowers((prev) =>
-  //       follows ? prev - 1 : prev + 1
-  //     );
-  //   },
-
-  //   onError: (err) => {
-  //     console.error(err);
-  //   },
-  // });
-
-  const handleFollow = async () => {
-    try {
-      const payLoad = {
-        follows: !follows,
-        itemId: post.id
-      }
-
-      const response = await updateFollowItemMutation.mutateAsync(payLoad);
-      setFollows(!follows);
-      setNumberFollowers((prev) =>
-         follows ? prev - 1 : prev + 1
-       );
-      console.log("response value for /item/follow::::::", response)
-    } catch (e) {
-      console.log(e);
-    }
-
-  };
-
   // ------------------
   // RENDER HELPERS
   // ------------------
@@ -229,14 +173,6 @@ const Post: React.FC<Props> = ({
         <View style={styles.lineNoPaddingVert}>
           {!hideActions && (
             <>
-              <TouchableOpacity onPress={handleFollow}>
-                {follows ? (
-                  <AntDesign name="heart" size={25} color="red" />
-                ) : (
-                  <Feather name="heart" size={25} color="white" />
-                )}
-              </TouchableOpacity>
-
               <TouchableOpacity
                 onPress={() =>
                   navigation.navigate('DescriptionQuestion', { post })
@@ -247,10 +183,9 @@ const Post: React.FC<Props> = ({
             </>
           )}
 
-           <ShareItem item={post} />
         </View>
 
-        <Text style={textStyles.label}>{numberFollowers} Siguiendo la publicación</Text>
+        <Text style={textStyles.label}>{post.numberFollowers} Siguiendo la publicación</Text>
 
         <TouchableOpacity 
         // onPress={() => openMessagesModal(post)}
