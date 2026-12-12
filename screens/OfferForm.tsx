@@ -1,18 +1,21 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Image, Keyboard, KeyboardAvoidingView, Platform, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { AntDesign, Feather } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { RootStackParamList } from './DescriptionScreen';
 import { createQuestionForItem, getQuestionsForItem, updateFollowItem } from '../hooks/createItemHook';
 import { getItemById, Question } from '../services/CreateUserService';
 import { colors } from '../styles';
 import ShareItem from '../components/ShareItem';
+import { itemTypes } from '../utils/constants';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'OfferParamItem'>;
 const FALLBACK_IMAGE = require('../assets/tecnologia.png');
 
 const OfferForm: React.FC<Props> = ({ navigation, route }) => {
   const post = route.params.post;
+  const isDonation = post.type === itemTypes.DONATION;
   const [questions, setQuestions] = useState<Question[]>([]);
   const [questionsLoading, setQuestionsLoading] = useState(true);
   const [questionsError, setQuestionsError] = useState(false);
@@ -113,7 +116,7 @@ const OfferForm: React.FC<Props> = ({ navigation, route }) => {
     }
   };
 
-  return <SafeAreaView style={styles.container}>
+  return <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <View style={styles.header}>
       <TouchableOpacity style={styles.headerButton} onPress={() => navigation.goBack()} accessibilityRole="button" accessibilityLabel="Volver"><Feather name="arrow-left" size={21} color="#112A2A" /></TouchableOpacity>
@@ -131,16 +134,19 @@ const OfferForm: React.FC<Props> = ({ navigation, route }) => {
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}>
       <View style={styles.imageWrap}><Image source={post.images || FALLBACK_IMAGE} style={styles.image} /></View>
       <View style={styles.body}>
-        <View style={styles.meta}><Text style={styles.badge}>Intercambio</Text><Text style={styles.location}>⌖ {post.placeToChange || 'Bolivia'}</Text></View>
+        <View style={styles.meta}><Text style={[styles.badge, isDonation && styles.donationBadge]}>{isDonation ? 'Donación' : 'Intercambio'}</Text><Text style={styles.location}>⌖ {post.placeToChange || 'Bolivia'}</Text></View>
         <Text style={styles.title}>{post.offer || 'Artículo sin título'}</Text>
         <Text style={styles.description}>{post.description || 'Sin descripción disponible.'}</Text>
+        {isDonation && <Text style={styles.donationHint}>¿Te interesa? Haz una pregunta para contactar a quien lo dona.</Text>}
         <View style={styles.offerActions}>
-          <TouchableOpacity style={styles.proposeButton} onPress={() => navigation.navigate('MakeOffer', { post })}>
-            <Text style={styles.proposeText}>Proponer intercambio</Text>
-          </TouchableOpacity>
+          {!isDonation && (
+            <TouchableOpacity style={styles.proposeButton} onPress={() => navigation.navigate('MakeOffer', { post })}>
+              <Text style={styles.proposeText}>Proponer intercambio</Text>
+            </TouchableOpacity>
+          )}
           <ShareItem item={post} style={styles.shareButton} iconSize={22} iconColor="#112A2A" />
         </View>
-        <View style={styles.wantCard}><View style={styles.wantIcon}><Text style={styles.wantIconText}>↔</Text></View><View style={styles.wantCopy}><Text style={styles.wantLabel}>LE INTERESA RECIBIR</Text><Text style={styles.wantTitle}>{post.search || 'Otros artículos para intercambiar'}</Text></View></View>
+        {!isDonation && <View style={styles.wantCard}><View style={styles.wantIcon}><Text style={styles.wantIconText}>↔</Text></View><View style={styles.wantCopy}><Text style={styles.wantLabel}>LE INTERESA RECIBIR</Text><Text style={styles.wantTitle}>{post.search || 'Otros artículos para intercambiar'}</Text></View></View>}
         <View style={styles.owner}><View style={styles.avatar}><Text style={styles.avatarText}>{(post.user?.userName || 'V').slice(0, 1).toUpperCase()}</Text></View><View style={styles.ownerCopy}><Text style={styles.ownerName}>{post.user?.userName || 'Vendedor'}</Text><Text style={styles.ownerMeta}>Miembro de Swappme</Text></View>
         {/* <Text style={styles.profileLink}>Ver perfil</Text> */}
         </View>
@@ -206,6 +212,8 @@ const formatQuestionDate = (date: string) =>
     .replace(/ de /g, ' ');
 
 const styles = StyleSheet.create({
+  donationBadge: { backgroundColor: '#FFE3D6', color: '#7C3526' },
+  donationHint: { color: '#607069', fontSize: 14, lineHeight: 20, marginTop: 12 },
   offerActions: { flexDirection: 'row', gap: 16, marginTop: 20 },
   composer: { backgroundColor: '#FFFFFF', borderTopWidth: 1, borderTopColor: '#E5E5E5', padding: 10 },
   composerRow: { flexDirection: 'row', alignItems: 'flex-end' },

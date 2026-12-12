@@ -108,8 +108,9 @@ export default function ItemFormScreen({ navigation, route }: Props) {
   }, [description, displaySearchSection, imageUri, offer, offerCategory, search, searchCategory]);
 
   const finishPublication = () => {
+    const returnToTab = route.params?.returnToTab ?? 'Home';
     navigation.reset({ index: 0, routes: [{ name: 'ItemForm' }] });
-    navigation.getParent()?.navigate('Home' as never);
+    navigation.getParent()?.navigate(returnToTab as never);
   };
 
   const submit = async () => {
@@ -212,7 +213,12 @@ export default function ItemFormScreen({ navigation, route }: Props) {
         <Text style={styles.subtitle}>Una buena foto y una descripción clara ayudan a encontrar el intercambio ideal.</Text>
 
         <Text style={styles.label}>FOTO</Text>
-        <TouchableOpacity style={styles.photoPicker} onPress={() => navigation.navigate('Gallery')} accessibilityRole="button" accessibilityLabel={imageUri ? 'Cambiar foto' : 'Añadir foto'}>
+        <TouchableOpacity
+          style={styles.photoPicker}
+          onPress={() => navigation.navigate('Gallery', { selectedImageId: route.params?.selectedImageId })}
+          accessibilityRole="button"
+          accessibilityLabel={imageUri ? 'Cambiar foto' : 'Añadir foto'}
+        >
           {imageUri ? (
             <>
               <Image source={{ uri: imageUri }} style={styles.photo} resizeMode="cover" />

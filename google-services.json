@@ -1,37 +1,26 @@
 {
   "project_info": {
-    "project_number": "259865913825",
-    "firebase_url": "https://testforme-9abfd.firebaseio.com",
-    "project_id": "testforme-9abfd",
-    "storage_bucket": "testforme-9abfd.firebasestorage.app"
+    "project_number": "265850197811",
+    "project_id": "swapp-me-bolivia",
+    "storage_bucket": "swapp-me-bolivia.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:259865913825:android:a8b5f53ad04b0355a28aa0",
+        "mobilesdk_app_id": "1:265850197811:android:212629b8b103b51c141046",
         "android_client_info": {
-          "package_name": "com.webin.swapp"
+          "package_name": "com.jam.swapp"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "259865913825-6e1r6vgnbthc3krguljis8v3eb3tl7cp.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyD78uX52Pep7aS0mu30iBQJWbgbvopd9PY"
+          "current_key": "AIzaSyAPcenqJdWRC3-mJ74l_UWkf6ciXtFMzG8"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "259865913825-6e1r6vgnbthc3krguljis8v3eb3tl7cp.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }

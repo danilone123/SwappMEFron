@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { loginUser } from '../hooks/loginHook';
 import { saveTokens, saveUser } from '../servicesSecure/authStorage';
@@ -12,8 +12,19 @@ const LoginScreen = ({ setIsLoggedIn, navigation }: LoginScreenProps) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+  const scrollViewRef = useRef<ScrollView>(null);
+  const passwordFocused = useRef(false);
   const loginMutation = loginUser();
   const isSubmitting = loginMutation.isPending;
+
+  useEffect(() => {
+    const subscription = Keyboard.addListener('keyboardDidShow', () => {
+      if (passwordFocused.current) {
+        scrollViewRef.current?.scrollToEnd({ animated: true });
+      }
+    });
+    return () => subscription.remove();
+  }, []);
 
   const handleLogin = () => {
     if (!email.trim() || !password) {
@@ -38,9 +49,19 @@ const LoginScreen = ({ setIsLoggedIn, navigation }: LoginScreenProps) => {
   };
 
   return (
-    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <StatusBar barStyle="dark-content" backgroundColor="#FFFEFA" />
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <ScrollView
+        ref={scrollViewRef}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        onLayout={() => {
+          if (passwordFocused.current) {
+            scrollViewRef.current?.scrollToEnd({ animated: true });
+          }
+        }}
+      >
         <View style={styles.brandRow} accessibilityRole="header">
           <View style={styles.brandMark}><Text style={styles.brandMarkText}>↔</Text></View>
           <Text style={styles.brandText}>swapp<Text style={styles.brandAccent}>me</Text></Text>
@@ -61,7 +82,7 @@ const LoginScreen = ({ setIsLoggedIn, navigation }: LoginScreenProps) => {
           <TextInput style={styles.input} placeholder="tu@email.com" placeholderTextColor="#8A9791" keyboardType="email-address" autoCapitalize="none" autoComplete="email" textContentType="emailAddress" value={email} onChangeText={setEmail} editable={!isSubmitting} accessibilityLabel="Correo electrónico" returnKeyType="next" />
         </Field>
         <Field label="CONTRASEÑA" icon="lock">
-          <TextInput style={styles.input} placeholder="Tu contraseña" placeholderTextColor="#8A9791" secureTextEntry={!isPasswordVisible} autoComplete="password" textContentType="password" value={password} onChangeText={setPassword} editable={!isSubmitting} accessibilityLabel="Contraseña" returnKeyType="go" onSubmitEditing={handleLogin} />
+          <TextInput style={styles.input} placeholder="Tu contraseña" placeholderTextColor="#8A9791" secureTextEntry={!isPasswordVisible} autoComplete="password" textContentType="password" value={password} onChangeText={setPassword} editable={!isSubmitting} accessibilityLabel="Contraseña" returnKeyType="go" onSubmitEditing={handleLogin} onFocus={() => { passwordFocused.current = true; scrollViewRef.current?.scrollToEnd({ animated: true }); }} onBlur={() => { passwordFocused.current = false; }} />
           <TouchableOpacity onPress={() => setIsPasswordVisible(value => !value)} accessibilityRole="button" accessibilityLabel={isPasswordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'} hitSlop={10} disabled={isSubmitting}>
             <Feather name={isPasswordVisible ? 'eye-off' : 'eye'} size={19} color="#53625C" />
           </TouchableOpacity>

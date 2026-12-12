@@ -1,5 +1,5 @@
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { getFocusedRouteNameFromRoute } from '@react-navigation/native';
+import { getFocusedRouteNameFromRoute, NavigatorScreenParams } from '@react-navigation/native';
 import React from "react";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import HomeStack from "./HomeStack";
@@ -8,11 +8,12 @@ import ItemStack from "./ItemStack";
 import PortalStack from "./PortalStack";
 import ProfileStack from "./ProfileStack";
 import { LoginScreenProps } from "../App";
+import { GalleryParamList } from './GalleryScreen';
 
-type TabParamList = {
+export type TabParamList = {
     Home: undefined;
     MyPost: undefined,
-    Search: undefined;
+    Search: NavigatorScreenParams<GalleryParamList> | undefined;
     Portal: undefined;
     Profile: undefined;
   };

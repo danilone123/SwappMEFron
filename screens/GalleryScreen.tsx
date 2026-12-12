@@ -22,14 +22,14 @@ const CROP_AREA_HEIGHT = width * 0.8;
 type CapturedImage = { uri: string };
 
 export type GalleryParamList = {
-  Gallery: undefined;
+  Gallery: { selectedImageId?: string } | undefined;
   ImageCrop: { imageSelected: MediaLibrary.Asset | CapturedImage };
-  ItemForm: { imageUri?: string; type?: string; fileName?: string } | undefined;
+  ItemForm: { imageUri?: string; selectedImageId?: string; type?: string; fileName?: string; returnToTab?: 'Home' | 'Portal' } | undefined;
 };
 
 type Props = NativeStackScreenProps<GalleryParamList, 'Gallery'>;
 
-const GalleryScreen: React.FC<Props> = ({ navigation }) => {
+const GalleryScreen: React.FC<Props> = ({ navigation, route }) => {
   const [data, setData] = useState<MediaLibrary.Asset[]>([]);
   const [isGalleryLoading, setIsGalleryLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -61,8 +61,9 @@ const GalleryScreen: React.FC<Props> = ({ navigation }) => {
 
       setData(assets);
       if (assets.length > 0) {
-        setImageSelected(assets[0]);
-        setSelectedId(assets[0].id);
+        const selectedAsset = assets.find(asset => asset.id === route.params?.selectedImageId) ?? assets[0];
+        setImageSelected(selectedAsset);
+        setSelectedId(selectedAsset.id);
       }
     } catch (error) {
       console.warn('Unable to load photos:', error);
@@ -70,7 +71,7 @@ const GalleryScreen: React.FC<Props> = ({ navigation }) => {
     } finally {
       setIsGalleryLoading(false);
     }
-  }, []);
+  }, [route.params?.selectedImageId]);
 
   useEffect(() => {
     requestPermissions();
@@ -82,20 +83,20 @@ const GalleryScreen: React.FC<Props> = ({ navigation }) => {
       headerStyle: { backgroundColor: '#FFFEFA' },
       headerTintColor: '#112A2A',
       headerShadowVisible: false,
-      headerRight: () => (
+      /* headerRight: () => (
         <TouchableOpacity
           onPress={() => {
-            if (imageSelected) navigation.popTo('ItemForm', { imageUri: imageSelected.uri });
+            if (imageSelected) navigation.popTo('ItemForm', { imageUri: imageSelected.uri }, { merge: true });
           }}
           disabled={!imageSelected || isGalleryLoading}
           accessibilityRole="button"
           accessibilityState={{ disabled: !imageSelected || isGalleryLoading }}
         >
-          {/* <Text style={[styles.next, (!imageSelected || isGalleryLoading) && styles.nextDisabled]}>
+          <Text style={[styles.next, (!imageSelected || isGalleryLoading) && styles.nextDisabled]}>
             Siguiente
-          </Text> */}
+          </Text>
         </TouchableOpacity>
-      ),
+      ), */
     });
   }, [navigation, imageSelected, isGalleryLoading]);
 
@@ -138,8 +139,7 @@ const GalleryScreen: React.FC<Props> = ({ navigation }) => {
               singleSelect
               selectedId={selectedId}
               callback={(item: GalleryItem) => {
-                setImageSelected(item);
-                setSelectedId(item.id);
+                navigation.popTo('ItemForm', { imageUri: item.uri, selectedImageId: item.id }, { merge: true });
               }}
             />
           </View>

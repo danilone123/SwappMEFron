@@ -16,6 +16,7 @@ import AdContainer from '../components/AdContainer';
 import { getAllItems } from '../hooks/createItemHook';
 import { getUser } from '../servicesSecure/authStorage';
 import { _parseItems } from '../utils/PostParsing';
+import { itemTypes } from '../utils/constants';
 import { RootStackParamList } from './DescriptionScreen';
 
 export interface PostItem {
@@ -126,13 +127,20 @@ export default function HomeScreen({ navigation }: any) {
         renderItem={({ item }) => {
           if (item.type === 'ad') return <AdContainer slotId={item.id} />;
           const post = item.post;
+          const isDonation = post.type === itemTypes.DONATION;
           return (
             <TouchableOpacity onPress={() => openPost(post)} accessibilityRole="button" accessibilityLabel={`Ver ${post.offer || 'artículo'}`}>
               <ImageBackground source={post.images || FALLBACK_IMAGE} style={styles.featured} imageStyle={styles.featuredImage}>
-                <View style={styles.featuredOverlay}>
-                  <Text style={styles.badge}>{post.type === 'donation' ? 'Donación' : 'Intercambio'}</Text>
+                <View style={[styles.featuredOverlay, isDonation && styles.donationOverlay]}>
+                  <Text style={[styles.badge, isDonation && styles.donationBadge]}>
+                    {isDonation ? 'Donación' : 'Intercambio'}
+                  </Text>
                   <Text style={styles.featuredTitle} numberOfLines={2}>{post.offer || 'Artículo sin título'}</Text>
-                  {!!post.search && <Text style={styles.featuredDetail} numberOfLines={1}>Busca: {post.search}</Text>}
+                  {isDonation ? (
+                    <Text style={styles.featuredDetail} numberOfLines={1}>Disponible para donar</Text>
+                  ) : !!post.search && (
+                    <Text style={styles.featuredDetail} numberOfLines={1}>Busca: {post.search}</Text>
+                  )}
                   <Text style={styles.featuredDetail} numberOfLines={1}>{post.user?.userName || 'Usuario'} · {post.placeToChange || 'Bolivia'}</Text>
                 </View>
               </ImageBackground>
@@ -160,7 +168,9 @@ const styles = StyleSheet.create({
   featured: { backgroundColor: '#173B31', height: 230, justifyContent: 'flex-end', overflow: 'hidden', borderRadius: 18, marginBottom: 16 },
   featuredImage: { borderRadius: 18 },
   featuredOverlay: { alignItems: 'flex-start', backgroundColor: 'rgba(17, 42, 42, 0.68)', padding: 16 },
+  donationOverlay: { backgroundColor: 'rgba(76, 39, 34, 0.86)' },
   badge: { backgroundColor: '#C9F3DF', borderRadius: 7, color: '#173B31', fontSize: 11, fontWeight: '700', overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 5 },
+  donationBadge: { backgroundColor: '#FFE3D6', color: '#7C3526', fontSize: 14, paddingHorizontal: 12, paddingVertical: 7 },
   featuredTitle: { color: '#FFFFFF', fontFamily: 'serif', fontSize: 23, fontWeight: '700', marginTop: 7 },
   featuredDetail: { color: '#FFFFFF', fontSize: 13, marginTop: 3 },
   emptyState: { marginTop: 32 },
